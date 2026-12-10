@@ -1,4 +1,21 @@
 const ar = {
+  share: {
+    title: "مشاركة المنتج",
+    send: "إرسال لشخص",
+    story: "تجهيز ستوري",
+    preparing: "جاري تجهيز الستوري…",
+    sendImage: "مشاركة الصورة",
+    saveImage: "حفظ الصورة",
+    preview: "معاينة الستوري",
+    instructions:
+      "اختاري الستوري أو الحالة إذا ظهر الخيار في قائمة المشاركة. أو احفظي الصورة وانشريها من التطبيق. لإضافة رابط قابل للضغط، انسخيه وأضيفيه من التطبيق إذا كان يدعم الروابط.",
+    link: "رابط المنتج",
+    copy: "نسخ الرابط",
+    copied: "تم نسخ الرابط",
+    copyManual: "الرابط محدد وجاهز للنسخ.",
+    imageError: "تعذّر تجهيز الصورة. حاولي مرة ثانية.",
+    shareError: "تعذّرت مشاركة الصورة. بإمكانك حفظها ونشرها من التطبيق.",
+  },
   addToFavorites: (name: string) => `إضافة ${name} إلى المفضلة`,
   removeFromFavorites: (name: string) => `إزالة ${name} من المفضلة`,
   optionCount: (count: number) => (count === 2 ? "خياران" : `${count} خيارات`),
@@ -71,6 +88,23 @@ const ar = {
 };
 
 const en: typeof ar = {
+  share: {
+    title: "Share product",
+    send: "Send to someone",
+    story: "Create story",
+    preparing: "Preparing story…",
+    sendImage: "Share image",
+    saveImage: "Save image",
+    preview: "Story preview",
+    instructions:
+      "Choose Story or Status if it appears in the share menu, or save the image and post it from the app. Copy the product link to add it in apps that support clickable links.",
+    link: "Product link",
+    copy: "Copy link",
+    copied: "Link copied",
+    copyManual: "The link is selected and ready to copy.",
+    imageError: "Could not create the image. Try again.",
+    shareError: "Could not share the image. Save it and post it from the app.",
+  },
   addToFavorites: (name: string) => `Add ${name} to wishlist`,
   removeFromFavorites: (name: string) => `Remove ${name} from wishlist`,
   optionCount: (count: number) => `${count} options`,
