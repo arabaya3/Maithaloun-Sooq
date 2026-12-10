@@ -78,6 +78,36 @@ describe("product page selling units", () => {
     ]);
   });
 
+  it("sends the selected variant and pack price with a direct product link", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal(
+      "navigator",
+      Object.assign(Object.create(window.navigator), { share }),
+    );
+    try {
+      const { user } = renderCloth();
+      await user.click(screen.getByRole("radio", { name: "أخضر" }));
+      await user.click(
+        purchaseOptions().getByRole("radio", { name: /كرتونة 6/ }),
+      );
+      expect(screen.getByLabelText("السعر 24 ₪")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "مشاركة المنتج" }));
+      await user.click(screen.getByRole("button", { name: "إرسال لشخص" }));
+
+      expect(share).toHaveBeenCalledExactlyOnceWith({
+        title: "ممسحة تنظيف",
+        text: [
+          "ممسحة تنظيف",
+          "أخضر · كرتونة 6 حبات",
+          "24 ₪",
+          `${location.origin}/products/test-cloth?variant=test-cloth--green&unit=${fixtureUuid("test-cloth--green:carton6")}`,
+        ].join("\n"),
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("disables the pack when stock cannot fill it and caps singles", async () => {
     const { user } = renderCloth({ blueFreePieces: 2 });
     const pack = purchaseOptions().getByRole("radio", { name: /باكيج 3/ });

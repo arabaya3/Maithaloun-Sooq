@@ -12,10 +12,14 @@ import {
 } from "@/features/catalog/components/product-gallery";
 import { ProductMedia } from "@/features/catalog/components/product-media";
 import { ProductInformation } from "@/features/catalog/components/product-information";
+import { ProductShare } from "@/features/catalog/components/product-share";
 import { ProductSpecifications } from "@/features/catalog/components/product-specifications";
 import { SellingUnitSelector } from "@/features/catalog/components/selling-unit-selector";
 import { VariantSelector } from "@/features/catalog/components/variant-selector";
-import { offerForSellingUnit } from "@/features/catalog/domain/offer-pricing";
+import {
+  offerForSellingUnit,
+  priceForQuantity,
+} from "@/features/catalog/domain/offer-pricing";
 import {
   localizedProductName,
   localizedProductText,
@@ -45,10 +49,12 @@ import {
 import {
   findSellingUnit,
   isSellingUnitPurchasable,
+  piecesText,
   sellingUnitAfterVariantChange,
   type SellingUnit,
 } from "@/features/catalog/domain/selling-unit";
 import { useI18n } from "@/i18n/i18n-provider";
+import { formatIls } from "@/shared/lib/format-currency";
 
 // The chosen variant and way of buying are kept in the address for sharing, without asking the server for a new page.
 function rememberInAddress(key: "variant" | "unit", value: string | null) {
@@ -183,6 +189,18 @@ function ProductDetailPanelView({
     : shown;
   const activeImage =
     gallery.find((image) => image.id === imageId) ?? gallery[0] ?? null;
+
+  const shareImage = shown.image.kind === "image" ? shown.image.src : undefined;
+  const shareDetail = [
+    product.variants.length > 1 ? shown.labelAr : null,
+    sellingUnit
+      ? locale === "ar"
+        ? sellingUnit.labelAr
+        : piecesText(sellingUnit.unitsPerSale, locale)
+      : pack,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   // The way of buying the customer now sees becomes their choice, so going back never revives an old one.
   function settleUnit(nextVariantId: string | null | undefined) {
@@ -353,6 +371,14 @@ function ProductDetailPanelView({
                 null)
               : variantId
           }
+        />
+        <ProductShare
+          name={name}
+          detail={shareDetail}
+          price={formatIls(priceForQuantity(priceShown, 1).unitPriceAgorot)}
+          photo={activeImage?.src ?? shareImage}
+          variantId={shown.id === product.defaultVariantId ? null : shown.id}
+          unitId={sellingUnit && !sellingUnit.isDefault ? sellingUnit.id : null}
         />
         {describedBelow ? null : description}
       </div>
