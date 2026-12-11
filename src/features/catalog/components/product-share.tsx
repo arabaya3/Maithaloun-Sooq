@@ -9,6 +9,8 @@ import { Sheet } from "@/shared/ui/sheet";
 type Props = {
   name: string;
   detail: string;
+  /** The detail line on the story image; defaults to detail. */
+  storyDetail?: string;
   price: string;
   photo?: string;
   variantId: string | null;
@@ -20,6 +22,7 @@ type Story = { file: File; preview: string; canShare: boolean };
 export function ProductShare({
   name,
   detail,
+  storyDetail = detail,
   price,
   photo,
   variantId,
@@ -97,7 +100,7 @@ export function ProductShare({
       const { createProductStory } = await import("./product-story-image");
       const blob = await createProductStory({
         name,
-        detail,
+        detail: storyDetail,
         price,
         photo,
         direction: locale === "ar" ? "rtl" : "ltr",

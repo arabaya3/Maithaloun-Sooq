@@ -191,13 +191,18 @@ function ProductDetailPanelView({
     gallery.find((image) => image.id === imageId) ?? gallery[0] ?? null;
 
   const shareImage = shown.image.kind === "image" ? shown.image.src : undefined;
-  const shareDetail = [
-    product.variants.length > 1 ? shown.labelAr : null,
-    sellingUnit
-      ? locale === "ar"
-        ? sellingUnit.labelAr
-        : piecesText(sellingUnit.unitsPerSale, locale)
-      : pack,
+  const shareVariant = product.variants.length > 1 ? shown.labelAr : null;
+  const shareUnit = sellingUnit
+    ? locale === "ar"
+      ? sellingUnit.labelAr
+      : piecesText(sellingUnit.unitsPerSale, locale)
+    : pack;
+  const shareDetail = [shareVariant, shareUnit].filter(Boolean).join(" · ");
+  // The story leaves out «one piece»: a single piece is what the price already means. A real pack
+  // stays, so the customer sees what the price covers.
+  const storyDetail = [
+    shareVariant,
+    sellingUnit && sellingUnit.unitsPerSale <= 1 ? null : shareUnit,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -375,6 +380,7 @@ function ProductDetailPanelView({
         <ProductShare
           name={name}
           detail={shareDetail}
+          storyDetail={storyDetail}
           price={formatIls(priceForQuantity(priceShown, 1).unitPriceAgorot)}
           photo={activeImage?.src ?? shareImage}
           variantId={shown.id === product.defaultVariantId ? null : shown.id}

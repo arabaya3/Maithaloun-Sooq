@@ -10,6 +10,15 @@ import {
 } from "@/test/mock-product-repository";
 import { renderWithProviders } from "@/test/render-with-providers";
 
+const createProductStory = vi.hoisted(() =>
+  vi.fn<(input: { detail: string; price: string }) => Promise<Blob>>(async () =>
+    new Blob(["png"], { type: "image/png" }),
+  ),
+);
+vi.mock("@/features/catalog/components/product-story-image", () => ({
+  createProductStory,
+}));
+
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
@@ -107,6 +116,31 @@ describe("product page selling units", () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it.each([
+    { choice: null, detail: "أزرق", price: "4 ₪" },
+    { choice: /باكيج 3/, detail: "أزرق · باكيج 3 حبات", price: "10 ₪" },
+  ])(
+    "leaves «one piece» off the story but keeps a real pack ($price)",
+    async ({ choice, detail, price }) => {
+      vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:story", revokeObjectURL: () => {} }));
+      createProductStory.mockClear();
+      try {
+        const { user } = renderCloth();
+        if (choice) await user.click(purchaseOptions().getByRole("radio", { name: choice }));
+        await user.click(screen.getByRole("button", { name: "مشاركة المنتج" }));
+        await user.click(screen.getByRole("button", { name: "تجهيز ستوري" }));
+        await screen.findByRole("img", { name: "معاينة الستوري" });
+        expect(createProductStory).toHaveBeenCalledOnce();
+        const input = createProductStory.mock.calls[0]![0];
+        expect(input.detail).toBe(detail);
+        expect(input.detail).not.toContain("حبة واحدة");
+        expect(input.price).toBe(price);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    },
+  );
 
   it("disables the pack when stock cannot fill it and caps singles", async () => {
     const { user } = renderCloth({ blueFreePieces: 2 });
