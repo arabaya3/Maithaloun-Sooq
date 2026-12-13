@@ -16,6 +16,7 @@ import { serviceAreaRepository } from "@/features/delivery/service-area-reposito
 import { FavoritesProvider } from "@/features/favorites/favorites-provider";
 import { DomainMoveNotice } from "@/features/pwa/domain-move-notice";
 import { StorefrontInstallBanner } from "@/features/pwa/storefront-install-banner";
+import { StorefrontResumeRefresh } from "@/features/pwa/storefront-resume-refresh";
 import { storeContactService } from "@/features/orders/application/order-service-instance";
 import { StoreFooter } from "@/features/storefront/components/store-footer";
 import { StoreLaunchSplash } from "@/features/storefront/components/store-launch-splash";
@@ -90,6 +91,7 @@ export default async function StoreLayout({
         </StoreNavigationProvider>
         <StoreFooter storeWhatsApp={storeWhatsApp} />
         <StorefrontInstallBanner />
+        <StorefrontResumeRefresh />
         <DomainMoveNotice />
       </FavoritesProvider>
     </DeliveryProvider>
