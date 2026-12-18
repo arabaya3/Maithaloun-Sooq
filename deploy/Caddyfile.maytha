@@ -1,4 +1,4 @@
-# Added to the server's shared Caddy (iih-ivr) when switching DNS; that Caddy joins the "maytha" network.
+# Lives at /opt/caddy/Caddyfile next to caddy-compose.yaml (as compose.yaml); Caddy joins the "maytha" network.
 maytha.app, www.maytha.app {
 	encode zstd gzip
 	request_body {
