@@ -182,6 +182,45 @@ describe("report queries", () => {
     expect(report.byProfit).toHaveLength(1);
   });
 
+  it("adds a delivered pickup order to sales and cash but not to delivery fees", async () => {
+    await seedActivity();
+    const before = await reportService.getReport(owner, period);
+    // Pickup: 2 × 7.00, no fee.
+    const pickup = await orderService.create(
+      checkoutRequest(
+        [{ productId: "general-cleaner", quantity: 2 }],
+        "pickup",
+      ),
+    );
+    expect(pickup.deliveryFeeAgorot).toBe(0);
+    expect(pickup.finalTotalAgorot).toBe(1_400);
+    for (const nextStatus of [
+      "confirmed",
+      "preparing",
+      "out_for_delivery",
+      "delivered",
+    ] as const) {
+      const detail = await adminOrderService.getByPublicReference(
+        owner,
+        pickup.publicReference,
+      );
+      await adminOrderService.changeStatus(owner, {
+        publicReference: pickup.publicReference,
+        nextStatus,
+        expectedVersion: detail!.version,
+      });
+    }
+    const after = await reportService.getReport(owner, period);
+    expect(after.deliveryFeesAgorot).toBe(before.deliveryFeesAgorot);
+    expect(
+      after.metrics.grossSalesAgorot - before.metrics.grossSalesAgorot,
+    ).toBe(1_400);
+    expect(
+      after.metrics.cashCollectedAgorot - before.metrics.cashCollectedAgorot,
+    ).toBe(1_400);
+    expect(after.metrics.orderCount - before.metrics.orderCount).toBe(1);
+  });
+
   it("does not let a later, more expensive purchase rewrite past profit", async () => {
     await seedActivity();
     const before = await reportService.getReport(owner, period);
