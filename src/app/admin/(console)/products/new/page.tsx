@@ -56,8 +56,13 @@ export default async function AdminNewProductPage() {
         }}
       />
       <p className="sp-muted sp-alt">
+        <Link href="/admin/products/new/batch" prefetch={false}>
+          أضف منتجات بالصور (عدة منتجات دفعة واحدة)
+        </Link>
+      </p>
+      <p className="sp-muted sp-alt">
         <Link href="/admin/products/new/photo" prefetch={false}>
-          أو صوّري العبوة ودعي النظام يقرأ الاسم والسعر
+          أو صوّري العبوة ودعي النظام يقرأ الاسم والحجم والقسم
         </Link>
       </p>
     </main>

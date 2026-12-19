@@ -97,7 +97,12 @@ export const adminCapturedProductCreateSchema = z
     brand: optionalText(80),
     size: optionalText(80),
     barcode: optionalText(64),
-    imageSrc: z.union([z.url().max(500), z.string().regex(MEDIA_PRODUCT_SRC)]),
+    // Same sources setImage() accepts, so a captured product can use the dev store in tests too.
+    imageSrc: z.union([
+      z.url().max(500),
+      z.string().regex(MEDIA_PRODUCT_SRC),
+      z.string().regex(/^\/dev-product-images\/[0-9a-f-]{36}\.webp$/),
+    ]),
     imageWidth: z.number().int().positive().max(10_000),
     imageHeight: z.number().int().positive().max(10_000),
   })

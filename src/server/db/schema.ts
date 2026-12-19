@@ -8,3 +8,4 @@ export * from "./schema-catalog-media";
 export * from "./schema-qa";
 export * from "./schema-shop-assistant";
 export * from "./schema-social";
+export * from "./schema-product-intake";

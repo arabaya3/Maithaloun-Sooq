@@ -232,6 +232,13 @@
       "when": 1797683622887,
       "tag": "0032_order_fulfillment_method",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797687810033,
+      "tag": "0033_product_photo_intake",
+      "breakpoints": true
     }
   ]
 }
