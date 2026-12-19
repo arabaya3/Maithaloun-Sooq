@@ -290,8 +290,8 @@ export class AdminNotificationService {
 
     const results = await Promise.allSettled(
       recipients.map(async ({ admin_push_subscriptions: subscription }) => {
-        try {
-          await webpush.sendNotification(
+        const send = () =>
+          webpush.sendNotification(
             {
               endpoint: subscription.endpoint,
               expirationTime: subscription.expiresAt?.getTime() ?? null,
@@ -299,11 +299,18 @@ export class AdminNotificationService {
             },
             JSON.stringify(payload),
           );
+        try {
+          try {
+            await send();
+          } catch (first) {
+            // One more try for a network error, rate limit or push-service outage; a refused
+            // or expired subscription is not retried.
+            if (!isTransientPushError(first)) throw first;
+            await new Promise((resolve) => setTimeout(resolve, 1_000));
+            await send();
+          }
         } catch (error) {
-          const statusCode =
-            typeof error === "object" && error && "statusCode" in error
-              ? Number(error.statusCode)
-              : 0;
+          const statusCode = pushStatusCode(error);
           if (statusCode === 404 || statusCode === 410) {
             await this.database
               .delete(schema.adminPushSubscriptions)
@@ -321,4 +328,16 @@ export class AdminNotificationService {
       ? "sent"
       : "failed";
   }
+}
+
+function pushStatusCode(error: unknown): number {
+  return typeof error === "object" && error && "statusCode" in error
+    ? Number(error.statusCode)
+    : 0;
+}
+
+/** No status (network), 429 or 5xx from the push service. */
+export function isTransientPushError(error: unknown): boolean {
+  const status = pushStatusCode(error);
+  return status === 0 || status === 429 || status >= 500;
 }

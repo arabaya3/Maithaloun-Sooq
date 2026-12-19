@@ -227,6 +227,7 @@ export class OrderService {
             ...orderCreatedNotification({
               customerName: request.customerName,
               totalAgorot: finalTotalAgorot,
+              fulfillmentMethod: priced.fulfillmentMethod,
               channel:
                 request.checkoutChannel === "whatsapp" ? "whatsapp" : "web",
               lines: resolvedItems.map((item) => ({
