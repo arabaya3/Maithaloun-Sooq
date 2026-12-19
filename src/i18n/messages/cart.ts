@@ -95,7 +95,8 @@ const en: typeof ar = {
   orderLines: "Items in your order",
   subtotal: "Subtotal",
   delivery: "Delivery",
-  pickupNote: "Pickup from the shop is free; choose it when you place the order.",
+  pickupNote:
+    "Pickup from the shop is free; choose it when you place the order.",
   total: "Total",
   pricesRechecked:
     "Prices and availability are checked again when you place your order.",

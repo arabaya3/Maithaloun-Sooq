@@ -96,16 +96,21 @@ export function CartPage({
             <span className="eyebrow">{m.reviewEyebrow}</span>
             <h1 id="cart-title">{m.title}</h1>
           </div>
-            <button
-              type="button"
-              className="clear-cart-button"
-              onClick={() => setConfirmingClear(true)}
-            >
-              {m.clearCart}
-            </button>
+          <button
+            type="button"
+            className="clear-cart-button"
+            onClick={() => setConfirmingClear(true)}
+          >
+            {m.clearCart}
+          </button>
         </div>
 
-        <Sheet open={confirmingClear} onClose={() => setConfirmingClear(false)} title={m.clearConfirm} centered>
+        <Sheet
+          open={confirmingClear}
+          onClose={() => setConfirmingClear(false)}
+          title={m.clearConfirm}
+          centered
+        >
           <div className="clear-cart-confirmation">
             <div>
               <button
