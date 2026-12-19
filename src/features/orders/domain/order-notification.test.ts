@@ -38,3 +38,26 @@ describe("orderCreatedNotification", () => {
     expect(n.body.length).toBeLessThanOrEqual(240);
   });
 });
+
+describe("pickup orders in the owner notification", () => {
+  it("says the customer collects from the shop", () => {
+    const { body } = orderCreatedNotification({
+      customerName: "سارة أحمد",
+      totalAgorot: 2700,
+      channel: "web",
+      fulfillmentMethod: "pickup",
+      lines: [{ name: "مبيض", quantity: 1 }],
+    });
+    expect(body).toContain("استلام من المحل");
+  });
+
+  it("adds nothing for a delivery", () => {
+    const { body } = orderCreatedNotification({
+      customerName: "سارة أحمد",
+      totalAgorot: 2700,
+      channel: "web",
+      lines: [{ name: "مبيض", quantity: 1 }],
+    });
+    expect(body).not.toContain("استلام");
+  });
+});

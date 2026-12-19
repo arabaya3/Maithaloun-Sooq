@@ -34,7 +34,9 @@ export async function POST(request: Request) {
   const parsed = quoteRequestSchema.safeParse(body.value);
   if (!parsed.success) return apiError("invalid_cart", 400);
   try {
-    const priced = await priceCart(db, parsed.data.items);
+    const priced = await priceCart(db, parsed.data.items, {
+      fulfillmentMethod: parsed.data.fulfillmentMethod,
+    });
     return NextResponse.json(
       { ok: true, quote: publicQuote(priced, apiLocale(request)) },
       { headers: noStoreHeaders },

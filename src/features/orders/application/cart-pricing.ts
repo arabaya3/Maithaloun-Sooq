@@ -12,7 +12,10 @@ import {
   loadVariantCommerce,
   singlePiecePrice,
 } from "@/features/catalog/infrastructure/variant-commerce";
-import { calculateDeliveryFeeAgorot } from "@/features/delivery/delivery-policy";
+import {
+  calculateDeliveryFeeAgorot,
+  type FulfillmentMethod,
+} from "@/features/delivery/delivery-policy";
 import { unitsToMilli } from "@/features/inventory/domain/quantity";
 import type { CheckoutItem } from "@/features/orders/domain/checkout-request";
 import * as schema from "@/server/db/schema";
@@ -40,7 +43,10 @@ type Database = Pick<PostgresJsDatabase<typeof schema>, "select">;
 export async function priceCart(
   database: Database,
   items: readonly CheckoutItem[],
-  options: { allowQaProbe?: boolean } = {},
+  options: {
+    allowQaProbe?: boolean;
+    fulfillmentMethod?: FulfillmentMethod;
+  } = {},
 ) {
   const allowQaProbe = options.allowQaProbe === true;
   const requestedVariantIds = items.map((item) => item.variantId);
@@ -153,9 +159,14 @@ export async function priceCart(
     (total, line) => total + line.lineSubtotalAgorot,
     0,
   );
-  const deliveryFeeAgorot = calculateDeliveryFeeAgorot(itemsSubtotalAgorot);
+  const fulfillmentMethod = options.fulfillmentMethod ?? "delivery";
+  const deliveryFeeAgorot = calculateDeliveryFeeAgorot(
+    itemsSubtotalAgorot,
+    fulfillmentMethod,
+  );
   return {
     lines,
+    fulfillmentMethod,
     itemsSubtotalAgorot,
     deliveryFeeAgorot,
     finalTotalAgorot: itemsSubtotalAgorot + deliveryFeeAgorot,

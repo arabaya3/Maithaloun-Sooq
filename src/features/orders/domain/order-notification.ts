@@ -4,6 +4,7 @@ export type OrderNotificationInput = {
   customerName: string;
   totalAgorot: number;
   channel: "web" | "whatsapp";
+  fulfillmentMethod?: "delivery" | "pickup";
   lines: readonly { name: string; quantity: number }[];
 };
 
@@ -40,7 +41,10 @@ export function orderCreatedNotification(input: OrderNotificationInput): {
   return {
     title: clip(`طلب جديد · ${formatIls(input.totalAgorot)}`, TITLE_MAX),
     body: clip(
-      [`${name} · ${piecesLabel(pieces)} · ${channel}`, items]
+      [
+        `${name} · ${piecesLabel(pieces)} · ${channel}${input.fulfillmentMethod === "pickup" ? " · استلام من المحل" : ""}`,
+        items,
+      ]
         .filter(Boolean)
         .join("\n"),
       BODY_MAX,

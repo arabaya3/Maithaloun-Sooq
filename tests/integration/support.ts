@@ -11,6 +11,7 @@ const { db } = testDatabaseConnection;
 
 export function checkoutRequest(
   items: { productId: string; quantity: number; variantId?: string }[],
+  fulfillmentMethod: "delivery" | "pickup" = "delivery",
 ) {
   return checkoutRequestSchema.parse({
     idempotencyKey: crypto.randomUUID(),
@@ -20,6 +21,7 @@ export function checkoutRequest(
     serviceAreaCode: "maythalun",
     deliveryAddress: "عنوان محلي مفصل للاختبار",
     paymentMethod: "cash_on_delivery",
+    fulfillmentMethod,
     honeypot: "",
     items: items.map((item) => ({
       productId: item.productId,

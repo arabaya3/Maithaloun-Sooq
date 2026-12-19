@@ -141,7 +141,10 @@ export async function dispatchInstallPrompt(page: Page) {
  */
 export async function cartLink(page: Page) {
   const bar = page.locator('.mobile-navigation a[href$="/cart"]');
-  return (await bar.isVisible()) ? bar : page.locator(".cart-button");
+  const header = page.locator(".cart-button");
+  // Wait for whichever one this viewport shows; checking too early picked the hidden header link.
+  await bar.or(header).filter({ visible: true }).first().waitFor();
+  return (await bar.isVisible()) ? bar : header;
 }
 
 /**

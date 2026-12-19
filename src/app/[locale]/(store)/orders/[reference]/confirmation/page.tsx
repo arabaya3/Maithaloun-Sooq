@@ -50,6 +50,7 @@ export default async function OrderConfirmationPage({
   // The store reads this message, so it stays Arabic in every language.
   const message = whatsAppOrderMessage({
     publicReference: confirmation.publicReference,
+    fulfillmentMethod: confirmation.fulfillmentMethod,
     lines: details.lines,
     itemsSubtotalAgorot: confirmation.itemsSubtotalAgorot,
     deliveryFeeAgorot: confirmation.deliveryFeeAgorot,
@@ -104,22 +105,32 @@ export default async function OrderConfirmationPage({
             <div>
               <dt>{m.subtotal}</dt>
               <dd>
-                <bdi dir="ltr">{formatIls(confirmation.itemsSubtotalAgorot)}</bdi>
+                <bdi dir="ltr">
+                  {formatIls(confirmation.itemsSubtotalAgorot)}
+                </bdi>
               </dd>
             </div>
             <div>
-              <dt>{m.deliveryCost}</dt>
+              <dt>
+                {confirmation.fulfillmentMethod === "pickup"
+                  ? m.pickupLabel
+                  : m.deliveryCost}
+              </dt>
               <dd>
-                {confirmation.deliveryFeeAgorot === null
-                  ? m.confirmedLater
-                  : formatIls(confirmation.deliveryFeeAgorot)}
+                {confirmation.fulfillmentMethod === "pickup"
+                  ? m.pickupFree
+                  : confirmation.deliveryFeeAgorot === null
+                    ? m.confirmedLater
+                    : formatIls(confirmation.deliveryFeeAgorot)}
               </dd>
             </div>
             {confirmation.finalTotalAgorot === null ? null : (
               <div>
                 <dt>{m.total}</dt>
                 <dd>
-                  <bdi dir="ltr">{formatIls(confirmation.finalTotalAgorot)}</bdi>
+                  <bdi dir="ltr">
+                    {formatIls(confirmation.finalTotalAgorot)}
+                  </bdi>
                 </dd>
               </div>
             )}

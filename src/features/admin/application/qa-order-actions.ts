@@ -91,6 +91,7 @@ export async function createQaOrderAction(
     whatsappNationalNumber: "",
     whatsappPhoneE164: QA_ORDER_PHONE,
     serviceAreaCode: ACTIVE_SERVICE_AREA_CODE,
+    fulfillmentMethod: "delivery",
     deliveryAddress: QA_ORDER_ADDRESS,
     customerNote:
       String(formData.get("note") ?? "")

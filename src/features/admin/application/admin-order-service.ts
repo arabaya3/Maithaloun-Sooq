@@ -115,6 +115,7 @@ export interface AdminOrderDetail {
       reservation: "active" | "released" | "fulfilled" | null;
     };
   }>;
+  fulfillmentMethod: "delivery" | "pickup";
   itemsSubtotalAgorot: number;
   deliveryFeeAgorot: number | null;
   finalTotalAgorot: number | null;
@@ -366,6 +367,8 @@ export class AdminOrderService {
           reservation: null,
         },
       })),
+      fulfillmentMethod:
+        order.fulfillmentMethod === "pickup" ? "pickup" : "delivery",
       itemsSubtotalAgorot: order.itemsSubtotalAgorot,
       deliveryFeeAgorot: order.deliveryFeeAgorot,
       finalTotalAgorot: order.finalTotalAgorot,

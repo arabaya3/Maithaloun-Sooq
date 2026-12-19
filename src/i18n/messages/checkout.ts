@@ -24,6 +24,13 @@ const ar = {
   honeypot: "اترك هذا الحقل فارغاً",
   contactNote:
     "بعد استلام الطلب سنتواصل معك عبر واتساب لتأكيد الطلب ومكان التوصيل داخل ميثلون.",
+  fulfillmentLegend: "طريقة الاستلام",
+  deliveryOption: "توصيل",
+  deliveryHelp: "داخل ميثلون: 5 ₪، ومجاني للطلبات من 100 ₪.",
+  pickupOption: "استلام",
+  pickupHelp: "تستلم طلبك من المحل بدون رسوم.",
+  pickupContactNote:
+    "بعد استلام الطلب سنتواصل معك عبر واتساب ونخبرك متى يكون جاهزاً للاستلام من المحل.",
   paymentTitle: "طريقة الدفع",
   paymentText: "الدفع نقداً عند الاستلام",
   cartEmpty: "السلة فارغة. أضف منتجات أولاً.",
@@ -68,6 +75,13 @@ const en: typeof ar = {
   honeypot: "Leave this field empty",
   contactNote:
     "Once we receive your order, we’ll contact you on WhatsApp to confirm it and agree on the delivery spot within Maythaloun.",
+  fulfillmentLegend: "How you get your order",
+  deliveryOption: "Delivery",
+  deliveryHelp: "Inside Maythaloun: 5 ₪, free for orders from 100 ₪.",
+  pickupOption: "Pickup",
+  pickupHelp: "Collect your order from the shop, no fee.",
+  pickupContactNote:
+    "After we receive your order we will message you on WhatsApp when it is ready to collect from the shop.",
   paymentTitle: "Payment method",
   paymentText: "Cash on delivery",
   cartEmpty: "Your cart is empty. Add some products first.",

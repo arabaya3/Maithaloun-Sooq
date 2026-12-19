@@ -77,8 +77,10 @@ test("validates and creates a cash-on-delivery order with +970", async ({
   });
 
   await openCheckout(page);
-  await expect(page.getByText("7 ₪").first()).toBeVisible();
-  await expect(page.getByText("5 ₪").first()).toBeVisible();
+  // The line list is folded; the totals rows are always shown.
+  const rows = page.locator(".checkout-summary-rows");
+  await expect(rows).toContainText("7 ₪");
+  await expect(rows.locator(".checkout-delivery")).toContainText("5 ₪");
   await expect(
     page.getByText("التوصيل متاح حالياً داخل ميثلون فقط"),
   ).toBeVisible();
@@ -100,8 +102,9 @@ test("validates and creates a cash-on-delivery order with +970", async ({
   await expect(page).toHaveURL(/\/orders\/MS-[A-Za-z0-9_-]{24}\/confirmation$/);
   expect(page.url()).not.toMatch(/059|970|عميل|عنوان/);
   await expect(
-    page.getByRole("heading", { name: "شكراً، وصل طلبك إلى المتجر" }),
+    page.getByRole("heading", { level: 1, name: "تم استلام الطلب" }),
   ).toBeVisible();
+  await page.locator("details > summary").first().click();
   const totals = page.locator(".order-confirmation-page dl");
   await expect(totals.getByText("5 ₪")).toBeVisible();
   await expect(totals.getByText("نقداً عند الاستلام")).toBeVisible();
@@ -129,6 +132,25 @@ test("creates a cash-on-delivery order with +972", async ({ page }) => {
   await page.getByRole("button", { name: "إرسال الطلب عبر الموقع" }).click();
   await expect(page).toHaveURL(/\/orders\/MS-[A-Za-z0-9_-]{24}\/confirmation$/);
   expect(page.url()).not.toMatch(/052|972|عميل|عنوان/);
+});
+
+test("pickup costs nothing and the confirmation shows the same total", async ({
+  page,
+}) => {
+  await openCheckout(page);
+  const summary = page.locator(".checkout-summary");
+  await expect(summary.locator(".checkout-delivery")).toContainText("5 ₪");
+  await page.getByRole("radio", { name: /استلام/ }).check();
+  await expect(summary.locator(".checkout-delivery")).toContainText("استلام");
+  await expect(summary.locator(".checkout-delivery")).toContainText("0 ₪");
+  await expect(summary.locator(".checkout-total").last()).toContainText("7 ₪");
+  await fillCheckout(page);
+  await page.getByRole("button", { name: "إرسال الطلب عبر الموقع" }).click();
+  await expect(page).toHaveURL(/\/orders\/MS-[A-Za-z0-9_-]{24}\/confirmation$/);
+  await page.locator("details > summary").first().click();
+  await expect(page.getByText("استلام من المحل")).toBeVisible();
+  await expect(page.getByText("بدون رسوم")).toBeVisible();
+  await expect(page.locator("dl")).toContainText("7 ₪");
 });
 
 test("failed submission preserves the cart", async ({ page }) => {
