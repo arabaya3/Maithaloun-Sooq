@@ -146,11 +146,14 @@ export function PhotoIntake() {
 
   function addFiles(list: FileList | null) {
     if (!list?.length) return;
+    // Copy now: the input is cleared right after, which empties the live FileList before React
+    // runs the updater (production builds run it later than development does).
+    const files = [...list];
     setPending((current) => {
       let group = current.reduce((top, photo) => Math.max(top, photo.group), 0);
       return [
         ...current,
-        ...[...list].map((file) => ({
+        ...files.map((file) => ({
           key: `${file.name}-${file.size}-${Math.random().toString(36).slice(2)}`,
           file,
           url: URL.createObjectURL(file),

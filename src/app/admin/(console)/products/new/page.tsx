@@ -62,7 +62,7 @@ export default async function AdminNewProductPage() {
       </p>
       <p className="sp-muted sp-alt">
         <Link href="/admin/products/new/photo" prefetch={false}>
-          أو صوّري العبوة ودعي النظام يقرأ الاسم والسعر
+          أو صوّري العبوة ودعي النظام يقرأ الاسم والحجم والقسم
         </Link>
       </p>
     </main>

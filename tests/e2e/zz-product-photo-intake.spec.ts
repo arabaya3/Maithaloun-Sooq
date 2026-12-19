@@ -261,10 +261,15 @@ test("photo intake API refuses requests without a valid admin session", async ({
     headers: { ...forged, origin: ORIGIN, "sec-fetch-site": "same-origin" },
     maxRedirects: 0,
   });
-  expect(write.status()).toBe(401);
+  // Production names the cookie differently, so there the proxy already refuses it (login redirect).
+  const refused = (response: typeof write) =>
+    response.status() === 401 ||
+    (response.status() === 307 &&
+      (response.headers().location ?? "").includes("/admin/login"));
+  expect(refused(write)).toBe(true);
   const read = await request.get("/admin/api/product-intake/batches", {
     headers: forged,
     maxRedirects: 0,
   });
-  expect(read.status()).toBe(401);
+  expect(refused(read)).toBe(true);
 });
