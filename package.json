@@ -46,6 +46,7 @@
     "@ai-sdk/provider": "^4.0.20",
     "@ai-sdk/react": "^4.0.126",
     "@anthropic-ai/sdk": "1.6.0",
+    "@imgly/background-removal-node": "^1.4.5",
     "@serwist/next": "9.5.12",
     "@supabase/supabase-js": "^2.117.2",
     "ai": "^7.0.123",

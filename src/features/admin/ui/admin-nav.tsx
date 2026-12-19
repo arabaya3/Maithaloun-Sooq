@@ -6,6 +6,7 @@ import {
   Bell,
   Boxes,
   Camera,
+  Images,
   ChartNoAxesColumn,
   ChevronDown,
   ClipboardCheck,
@@ -255,6 +256,13 @@ const addTasks: AddTask[] = [
     label: "تصوير فاتورة شراء",
     hint: "قراءة الأصناف والأسعار من الصورة",
     Icon: ReceiptText,
+  },
+  {
+    href: "/admin/products/new/batch",
+    label: "أضف منتجات بالصور",
+    hint: "عدة منتجات: صورة نظيفة، بيانات، سعر السوق",
+    Icon: Images,
+    ownerOnly: true,
   },
   {
     href: "/admin/products/new/photo",

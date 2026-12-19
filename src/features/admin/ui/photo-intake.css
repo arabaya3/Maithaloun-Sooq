@@ -1,0 +1,233 @@
+/* «أضف منتجات بالصور»: built on the simple product editor's cards and the admin tokens. */
+.pi-page {
+  display: grid;
+  gap: 16px;
+}
+.pi-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pi-actions > :is(button, a) {
+  min-height: 44px;
+}
+.pi-groups {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pi-group {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  background: var(--admin-surface);
+}
+.pi-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pi-thumb {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  inline-size: 96px;
+}
+.pi-thumb-frame {
+  position: relative;
+  inline-size: 96px;
+  block-size: 96px;
+  overflow: hidden;
+  border-radius: var(--admin-radius-sm);
+  border: 2px solid var(--admin-border);
+  background: var(--admin-bg);
+}
+.pi-thumb[data-selected="true"] .pi-thumb-frame {
+  border-color: var(--admin-forest);
+}
+.pi-thumb label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  font-size: 0.875rem;
+}
+.pi-thumb input[type="checkbox"] {
+  inline-size: 22px;
+  block-size: 22px;
+}
+.pi-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.pi-choice {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  cursor: pointer;
+}
+.pi-choice:has(input:checked) {
+  border-color: var(--admin-forest);
+  background: var(--admin-success-bg);
+}
+.pi-choice-frame {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--admin-radius-sm);
+  background: #ffffff;
+}
+.pi-choice-frame img {
+  object-fit: contain;
+}
+.pi-choice span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  font-weight: 700;
+}
+.pi-fields {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .pi-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pi-fields .pi-wide {
+    grid-column: 1 / -1;
+  }
+}
+.pi-field {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.pi-field :is(input, select, textarea) {
+  min-block-size: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-sm);
+  font: inherit;
+  font-weight: 400;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+}
+.pi-field[data-review="true"] :is(input, select, textarea) {
+  border-color: var(--admin-warning-border);
+  background: var(--admin-warning-bg);
+}
+.pi-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--admin-warning);
+  background: var(--admin-warning-bg);
+  border: 1px solid var(--admin-warning-border);
+}
+.pi-badge[data-tone="info"] {
+  color: var(--admin-info);
+  background: var(--admin-info-bg);
+  border-color: var(--admin-info-border);
+}
+.pi-badge[data-tone="ok"] {
+  color: var(--admin-success);
+  background: var(--admin-success-bg);
+  border-color: var(--admin-success-border);
+}
+.pi-evidence {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pi-evidence li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-sm);
+}
+.pi-evidence a {
+  overflow-wrap: anywhere;
+  color: var(--admin-info);
+}
+.pi-evidence small {
+  color: var(--admin-muted);
+}
+.pi-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  font-weight: 700;
+}
+.pi-progress {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pi-review-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pi-review-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  background: var(--admin-surface);
+}
+.pi-review-row .pi-thumb-frame {
+  inline-size: 64px;
+  block-size: 64px;
+}
+.pi-review-row p {
+  margin: 0;
+}
+.pi-confirm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+}
+.pi-confirm input {
+  inline-size: 22px;
+  block-size: 22px;
+}
+.pi-page .admin-sticky-action {
+  display: flex;
+  gap: 10px;
+}
+.pi-page .admin-sticky-action > * {
+  flex: 1;
+}
+/* On phones the shared .admin-direction-one .admin-body padding drops the room kept for the bottom
+   navigation and the sticky action, so the end of the page could not scroll out from under them. */
+@media (max-width: 63.99rem) {
+  .admin-direction-one .admin-body:has(.pi-page) {
+    padding-block-end: calc(11rem + env(safe-area-inset-bottom));
+  }
+}
