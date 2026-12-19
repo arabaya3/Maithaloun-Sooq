@@ -1,4 +1,6 @@
-CREATE TABLE "product_intake_batches" (
+-- Photo product intake («أضف منتجات بالصور»): new tables only; nothing existing is changed.
+-- Every statement is safe to run again.
+CREATE TABLE IF NOT EXISTS "product_intake_batches" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"created_by" uuid,
 	"status" varchar(20) DEFAULT 'open' NOT NULL,
@@ -7,7 +9,7 @@ CREATE TABLE "product_intake_batches" (
 	CONSTRAINT "product_intake_batches_status" CHECK ("product_intake_batches"."status" in ('open', 'published'))
 );
 --> statement-breakpoint
-CREATE TABLE "product_intake_items" (
+CREATE TABLE IF NOT EXISTS "product_intake_items" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"batch_id" uuid NOT NULL,
 	"position" integer NOT NULL,
@@ -32,7 +34,7 @@ CREATE TABLE "product_intake_items" (
 	CONSTRAINT "product_intake_items_stock" CHECK ("product_intake_items"."stock_quantity" is null or ("product_intake_items"."stock_quantity" >= 0 and "product_intake_items"."stock_quantity" <= 999999))
 );
 --> statement-breakpoint
-CREATE TABLE "product_market_evidence" (
+CREATE TABLE IF NOT EXISTS "product_market_evidence" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"item_id" uuid NOT NULL,
 	"scope" varchar(20) NOT NULL,
@@ -51,10 +53,34 @@ CREATE TABLE "product_market_evidence" (
 	CONSTRAINT "product_market_evidence_price" CHECK ("product_market_evidence"."price_agorot" > 0)
 );
 --> statement-breakpoint
-ALTER TABLE "product_intake_batches" ADD CONSTRAINT "product_intake_batches_created_by_admin_users_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."admin_users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "product_intake_items" ADD CONSTRAINT "product_intake_items_batch_id_product_intake_batches_id_fk" FOREIGN KEY ("batch_id") REFERENCES "public"."product_intake_batches"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "product_intake_items" ADD CONSTRAINT "product_intake_items_published_product_id_products_domain_id_fk" FOREIGN KEY ("published_product_id") REFERENCES "public"."products"("domain_id") ON DELETE set null ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "product_market_evidence" ADD CONSTRAINT "product_market_evidence_item_id_product_intake_items_id_fk" FOREIGN KEY ("item_id") REFERENCES "public"."product_intake_items"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-CREATE INDEX "product_intake_batches_created_by_idx" ON "product_intake_batches" USING btree ("created_by");--> statement-breakpoint
-CREATE INDEX "product_intake_items_batch_idx" ON "product_intake_items" USING btree ("batch_id","position");--> statement-breakpoint
-CREATE INDEX "product_market_evidence_item_idx" ON "product_market_evidence" USING btree ("item_id");
+DO $$ BEGIN
+	ALTER TABLE "product_intake_batches" ADD CONSTRAINT "product_intake_batches_created_by_admin_users_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."admin_users"("id") ON DELETE set null ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+--> statement-breakpoint
+DO $$ BEGIN
+	ALTER TABLE "product_intake_items" ADD CONSTRAINT "product_intake_items_batch_id_product_intake_batches_id_fk" FOREIGN KEY ("batch_id") REFERENCES "public"."product_intake_batches"("id") ON DELETE cascade ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+--> statement-breakpoint
+DO $$ BEGIN
+	ALTER TABLE "product_intake_items" ADD CONSTRAINT "product_intake_items_published_product_id_products_domain_id_fk" FOREIGN KEY ("published_product_id") REFERENCES "public"."products"("domain_id") ON DELETE set null ON UPDATE cascade;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+--> statement-breakpoint
+DO $$ BEGIN
+	ALTER TABLE "product_market_evidence" ADD CONSTRAINT "product_market_evidence_item_id_product_intake_items_id_fk" FOREIGN KEY ("item_id") REFERENCES "public"."product_intake_items"("id") ON DELETE cascade ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "product_intake_batches_created_by_idx" ON "product_intake_batches" USING btree ("created_by");
+--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "product_intake_items_batch_idx" ON "product_intake_items" USING btree ("batch_id","position");
+--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "product_market_evidence_item_idx" ON "product_market_evidence" USING btree ("item_id");
+--> statement-breakpoint
+ALTER TABLE "product_intake_batches" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "product_intake_items" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "product_market_evidence" ENABLE ROW LEVEL SECURITY;
