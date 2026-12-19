@@ -71,3 +71,17 @@ describe("store WhatsApp chat link", () => {
     expect(whatsAppChatUrl("+15550000000")).toBeNull();
   });
 });
+
+describe("WhatsApp order message for pickup", () => {
+  it("names pickup, charges no fee and keeps the total equal to the products", () => {
+    const message = whatsAppOrderMessage({
+      ...order,
+      fulfillmentMethod: "pickup",
+      deliveryFeeAgorot: 0,
+      finalTotalAgorot: 2700,
+    });
+    expect(message).toContain("استلام من المحل (بدون رسوم)");
+    expect(message).not.toContain("التوصيل:");
+    expect(message).toContain("الإجمالي: 27 ₪");
+  });
+});

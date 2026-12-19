@@ -410,6 +410,7 @@ export class QaStockSimulationService {
       whatsappNationalNumber: "",
       whatsappPhoneE164: QA_ORDER_PHONE,
       serviceAreaCode: ACTIVE_SERVICE_AREA_CODE,
+      fulfillmentMethod: "delivery",
       deliveryAddress: "محاكاة داخلية — لا توصيل",
       customerNote: undefined,
       paymentMethod: "cash_on_delivery",

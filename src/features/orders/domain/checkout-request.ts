@@ -7,7 +7,10 @@ import {
   MAX_UNITS_PER_SALE,
   sellingUnitIdSchema,
 } from "@/features/catalog/domain/selling-unit";
-import { ACTIVE_SERVICE_AREA_CODE } from "@/features/delivery/delivery-policy";
+import {
+  ACTIVE_SERVICE_AREA_CODE,
+  fulfillmentMethods,
+} from "@/features/delivery/delivery-policy";
 
 import {
   isPlainDeliveryAddress,
@@ -88,6 +91,8 @@ export const checkoutRequestSchema = z
     landmark: optionalTrimmedString(150, "أقرب معلم أطول من المسموح."),
     customerNote: optionalTrimmedString(500, "ملاحظة الطلب أطول من المسموح."),
     checkoutChannel: z.enum(checkoutChannels).default("web"),
+    // Older clients send nothing and get delivery, as before.
+    fulfillmentMethod: z.enum(fulfillmentMethods).default("delivery"),
     paymentMethod: z.literal("cash_on_delivery"),
     honeypot: z.string().max(200).default(""),
     items: z
@@ -161,6 +166,7 @@ export const checkoutRequestSchema = z
       whatsappNationalNumber: value.whatsappNationalNumber,
       whatsappPhoneE164,
       serviceAreaCode: ACTIVE_SERVICE_AREA_CODE,
+      fulfillmentMethod: value.fulfillmentMethod,
       deliveryAddress: value.deliveryAddress,
       customerNote: value.customerNote,
       paymentMethod: value.paymentMethod,

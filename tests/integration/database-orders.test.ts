@@ -8,6 +8,8 @@ import { OrderService } from "@/features/orders/application/order-service";
 import { checkoutRequestSchema } from "@/features/orders/domain/checkout-request";
 import { insertVerifiedReferenceData } from "@/server/db/development-seed";
 import {
+  offerTargets,
+  offers,
   orderItems,
   orders,
   productVariants,
@@ -33,6 +35,7 @@ function createRequest(
     whatsappCountryCode: "970" | "972";
     whatsappNationalNumber: string;
     items: { productId: string; variantId?: string; quantity: number }[];
+    fulfillmentMethod: "delivery" | "pickup";
   }> = {},
 ) {
   const items = (
@@ -55,6 +58,9 @@ function createRequest(
       "عنوان محلي مفصل للاختبار",
     paymentMethod: "cash_on_delivery",
     honeypot: "",
+    ...(overrides.fulfillmentMethod
+      ? { fulfillmentMethod: overrides.fulfillmentMethod }
+      : {}),
     items,
   });
 }
@@ -168,6 +174,113 @@ describe("database foundation", () => {
     expect(atThreshold.itemsSubtotalAgorot).toBe(10_000);
     expect(atThreshold.deliveryFeeAgorot).toBe(0);
     expect(atThreshold.finalTotalAgorot).toBe(10_000);
+  });
+});
+
+describe("pickup and delivery totals", () => {
+  type Line = { productId: string; quantity: number };
+  // Seed prices: general-cleaner 7 ₪, arar-dish-liquid 12 ₪.
+  const below: Line[] = [{ productId: "arar-dish-liquid", quantity: 8 }]; // 96 ₪
+  const at: Line[] = [
+    { productId: "general-cleaner", quantity: 4 },
+    { productId: "arar-dish-liquid", quantity: 6 },
+  ]; // 100 ₪
+  const above: Line[] = [{ productId: "arar-dish-liquid", quantity: 9 }]; // 108 ₪
+
+  async function place(items: Line[], method: "delivery" | "pickup") {
+    const confirmation = await orderService.create(
+      createRequest({ fulfillmentMethod: method, items }),
+    );
+    const [row] = await db
+      .select({
+        method: orders.fulfillmentMethod,
+        fee: orders.deliveryFeeAgorot,
+        total: orders.finalTotalAgorot,
+      })
+      .from(orders)
+      .where(eq(orders.publicReference, confirmation.publicReference));
+    return { confirmation, row };
+  }
+
+  it.each([
+    ["below", below, "delivery", 9_600, 500],
+    ["at", at, "delivery", 10_000, 0],
+    ["above", above, "delivery", 10_800, 0],
+    ["below", below, "pickup", 9_600, 0],
+    ["at", at, "pickup", 10_000, 0],
+    ["above", above, "pickup", 10_800, 0],
+  ] as const)(
+    "%s the threshold by %s: subtotal %i, fee %i, stored the same",
+    async (_label, items, method, subtotal, fee) => {
+      const { confirmation, row } = await place([...items], method);
+      expect(confirmation.fulfillmentMethod).toBe(method);
+      expect(confirmation.itemsSubtotalAgorot).toBe(subtotal);
+      expect(confirmation.deliveryFeeAgorot).toBe(fee);
+      expect(confirmation.finalTotalAgorot).toBe(subtotal + fee);
+      expect(row).toEqual({ method, fee, total: subtotal + fee });
+    },
+  );
+
+  it("checks the free-delivery threshold after the discount", async () => {
+    const [product] = await db
+      .select({ id: products.id })
+      .from(products)
+      .where(eq(products.domainId, "arar-dish-liquid"));
+    const [offer] = await db
+      .insert(offers)
+      .values({
+        nameAr: "خصم اختبار",
+        kind: "percentage",
+        value: 10,
+        enabled: true,
+      })
+      .returning();
+    await db
+      .insert(offerTargets)
+      .values({ offerId: offer!.id, productId: product!.id });
+    try {
+      // 9 × 12 ₪ = 108 ₪ before the offer, 97.20 ₪ after it: delivery is charged.
+      const delivery = await place(above, "delivery");
+      expect(delivery.confirmation.itemsSubtotalAgorot).toBe(9_720);
+      expect(delivery.confirmation.deliveryFeeAgorot).toBe(500);
+      expect(delivery.confirmation.finalTotalAgorot).toBe(10_220);
+      const pickup = await place(above, "pickup");
+      expect(pickup.confirmation.deliveryFeeAgorot).toBe(0);
+      expect(pickup.confirmation.finalTotalAgorot).toBe(9_720);
+      // 97.20 ₪ + one 7 ₪ cleaner = 104.20 ₪ after the offer: free.
+      const free = await place(
+        [...above, { productId: "general-cleaner", quantity: 1 }],
+        "delivery",
+      );
+      expect(free.confirmation.itemsSubtotalAgorot).toBe(10_420);
+      expect(free.confirmation.deliveryFeeAgorot).toBe(0);
+    } finally {
+      await db
+        .update(offers)
+        .set({ enabled: false })
+        .where(eq(offers.id, offer!.id));
+    }
+  });
+
+  it("treats the same key with another method as a different request", async () => {
+    const key = crypto.randomUUID();
+    await orderService.create(
+      createRequest({ idempotencyKey: key, fulfillmentMethod: "delivery" }),
+    );
+    await expect(
+      orderService.create(
+        createRequest({ idempotencyKey: key, fulfillmentMethod: "pickup" }),
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("refuses a pickup row with a fee at the database", async () => {
+    await place(below, "delivery");
+    await expect(
+      client.unsafe(
+        "UPDATE orders SET fulfillment_method = 'pickup', delivery_fee_agorot = 500, final_total_agorot = items_subtotal_agorot + 500",
+      ),
+    ).rejects.toThrow(/orders_pickup_free/);
   });
 });
 

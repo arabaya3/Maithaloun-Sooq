@@ -213,13 +213,23 @@ export default async function AdminOrderDetailPage({
             <dd>{formatIls(order.itemsSubtotalAgorot)}</dd>
           </div>
           <div>
+            <dt>طريقة الاستلام</dt>
+            <dd>
+              {order.fulfillmentMethod === "pickup"
+                ? "استلام من المحل"
+                : "توصيل"}
+            </dd>
+          </div>
+          <div>
             <dt>التوصيل</dt>
             <dd>
-              {order.deliveryFeeAgorot === null
-                ? "غير معروف"
-                : order.deliveryFeeAgorot === 0
-                  ? "مجاني"
-                  : formatIls(order.deliveryFeeAgorot)}
+              {order.fulfillmentMethod === "pickup"
+                ? "بدون رسوم (استلام)"
+                : order.deliveryFeeAgorot === null
+                  ? "غير معروف"
+                  : order.deliveryFeeAgorot === 0
+                    ? "مجاني"
+                    : formatIls(order.deliveryFeeAgorot)}
             </dd>
           </div>
           <div>

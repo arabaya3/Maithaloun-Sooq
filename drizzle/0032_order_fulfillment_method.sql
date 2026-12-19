@@ -1,0 +1,3 @@
+ALTER TABLE "orders" ADD COLUMN "fulfillment_method" varchar(16) DEFAULT 'delivery' NOT NULL;--> statement-breakpoint
+ALTER TABLE "orders" ADD CONSTRAINT "orders_fulfillment_method" CHECK ("orders"."fulfillment_method" IN ('delivery', 'pickup'));--> statement-breakpoint
+ALTER TABLE "orders" ADD CONSTRAINT "orders_pickup_free" CHECK ("orders"."fulfillment_method" <> 'pickup' OR "orders"."delivery_fee_agorot" = 0);

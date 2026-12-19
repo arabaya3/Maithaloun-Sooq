@@ -464,6 +464,10 @@ export const orders = pgTable(
       .default("web")
       .notNull(),
     customerNote: varchar("customer_note", { length: 500 }),
+    // «delivery» or «pickup» from the shop. Orders from before this column are deliveries.
+    fulfillmentMethod: varchar("fulfillment_method", { length: 16 })
+      .default("delivery")
+      .notNull(),
     itemsSubtotalAgorot: integer("items_subtotal_agorot").notNull(),
     deliveryFeeAgorot: integer("delivery_fee_agorot"),
     finalTotalAgorot: integer("final_total_agorot"),
@@ -481,6 +485,14 @@ export const orders = pgTable(
   },
   (table) => [
     index("orders_status_created_at_idx").on(table.status, table.createdAt),
+    check(
+      "orders_fulfillment_method",
+      sql`${table.fulfillmentMethod} IN ('delivery', 'pickup')`,
+    ),
+    check(
+      "orders_pickup_free",
+      sql`${table.fulfillmentMethod} <> 'pickup' OR ${table.deliveryFeeAgorot} = 0`,
+    ),
     index("orders_test_created_at_idx")
       .on(table.createdAt)
       .where(sql`${table.isTest}`),

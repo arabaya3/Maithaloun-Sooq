@@ -74,3 +74,21 @@ describe("free delivery messages", () => {
     );
   });
 });
+
+describe("pickup and delivery fees", () => {
+  it.each([
+    [9999, "delivery", 500],
+    [10000, "delivery", 0],
+    [10001, "delivery", 0],
+    [0, "pickup", 0],
+    [9999, "pickup", 0],
+    [10000, "pickup", 0],
+    [25000, "pickup", 0],
+  ] as const)("subtotal %i with %s costs %i", (subtotal, method, fee) => {
+    expect(calculateDeliveryFeeAgorot(subtotal, method)).toBe(fee);
+  });
+
+  it("defaults to delivery for callers that send no method", () => {
+    expect(calculateDeliveryFeeAgorot(9999)).toBe(500);
+  });
+});

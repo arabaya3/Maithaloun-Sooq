@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { localizedProductName } from "@/features/catalog/domain/product";
 import { formatVariantAttributes } from "@/features/catalog/domain/product-variant";
+import { fulfillmentMethods } from "@/features/delivery/delivery-policy";
 import { checkoutItemSchema } from "@/features/orders/domain/checkout-request";
 
 export const MAX_QUOTE_ITEMS = 50;
@@ -9,6 +10,7 @@ export const MAX_QUOTE_ITEMS = 50;
 export const quoteRequestSchema = z
   .object({
     items: z.array(checkoutItemSchema).min(1).max(MAX_QUOTE_ITEMS),
+    fulfillmentMethod: z.enum(fulfillmentMethods).default("delivery"),
   })
   .strict();
 
@@ -36,6 +38,7 @@ export function publicQuote(
   priced: {
     lines: readonly PricedLine[];
     itemsSubtotalAgorot: number;
+    fulfillmentMethod?: "delivery" | "pickup";
     deliveryFeeAgorot: number;
     finalTotalAgorot: number;
   },
@@ -63,6 +66,7 @@ export function publicQuote(
       lineSubtotalAgorot: line.lineSubtotalAgorot,
     })),
     itemsSubtotalAgorot: priced.itemsSubtotalAgorot,
+    fulfillmentMethod: priced.fulfillmentMethod ?? "delivery",
     deliveryFeeAgorot: priced.deliveryFeeAgorot,
     totalAgorot: priced.finalTotalAgorot,
   };

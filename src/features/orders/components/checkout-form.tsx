@@ -17,7 +17,10 @@ import {
 import { formatVariantAttributes } from "@/features/catalog/domain/product-variant";
 import { sellingLineText } from "@/features/catalog/domain/selling-unit";
 import { ACTIVE_SERVICE_AREA_CODE } from "@/features/delivery/delivery-policy";
-import { calculateDeliveryFeeAgorot } from "@/features/delivery/delivery-policy";
+import {
+  calculateDeliveryFeeAgorot,
+  type FulfillmentMethod,
+} from "@/features/delivery/delivery-policy";
 import type { ServiceArea } from "@/features/delivery/service-area";
 import { orderApiResponseSchema } from "@/features/orders/domain/order-confirmation";
 import { WHATSAPP_COUNTRY_CODES } from "@/features/orders/domain/phone";
@@ -78,7 +81,11 @@ export function CheckoutForm({
     (line) => line.status === "review",
   );
   const merchandiseSubtotal = cartMerchandiseSubtotal(resolvedLines);
-  const deliveryFeeAgorot = calculateDeliveryFeeAgorot(merchandiseSubtotal);
+  const [fulfillment, setFulfillment] = useState<FulfillmentMethod>("delivery");
+  const deliveryFeeAgorot = calculateDeliveryFeeAgorot(
+    merchandiseSubtotal,
+    fulfillment,
+  );
   const orderTotal = merchandiseSubtotal + deliveryFeeAgorot;
   const maythalunEnabled = serviceAreas.some(
     (area) => area.code === ACTIVE_SERVICE_AREA_CODE && area.enabled,
@@ -117,6 +124,7 @@ export function CheckoutForm({
     const requestBody = {
       idempotencyKey: idempotencyKeys[checkoutChannel],
       checkoutChannel,
+      fulfillmentMethod: fulfillment,
       customerName: form.get("customerName"),
       whatsappCountryCode: form.get("whatsappCountryCode"),
       whatsappNationalNumber: form.get("whatsappNationalNumber"),
@@ -306,7 +314,35 @@ export function CheckoutForm({
           />
         </label>
 
-        <p className="checkout-contact-note">{m.contactNote}</p>
+        <fieldset className="checkout-field checkout-fulfillment">
+          <legend>{m.fulfillmentLegend}</legend>
+          {(["delivery", "pickup"] as const).map((method) => (
+            <label key={method} className="checkout-fulfillment-option">
+              <input
+                type="radio"
+                name="fulfillmentMethod"
+                value={method}
+                checked={fulfillment === method}
+                onChange={() => setFulfillment(method)}
+              />
+              <span>
+                <strong>
+                  {method === "pickup" ? m.pickupOption : m.deliveryOption}
+                </strong>
+                <small>
+                  {method === "pickup" ? m.pickupHelp : m.deliveryHelp}
+                </small>
+              </span>
+            </label>
+          ))}
+          {fulfillment === "delivery" ? (
+            <small className="checkout-field-help">{m.serviceNote}</small>
+          ) : null}
+        </fieldset>
+
+        <p className="checkout-contact-note">
+          {fulfillment === "pickup" ? m.pickupContactNote : m.contactNote}
+        </p>
 
         <section className="payment-method" aria-labelledby="payment-title">
           <h2 id="payment-title">{m.paymentTitle}</h2>
@@ -386,7 +422,9 @@ export function CheckoutForm({
             </strong>
           </div>
           <div className="checkout-delivery">
-            <span>{cartText.delivery}</span>
+            <span>
+              {fulfillment === "pickup" ? m.pickupOption : cartText.delivery}
+            </span>
             <strong>
               <bdi dir="ltr">{formatIls(deliveryFeeAgorot)}</bdi>
             </strong>

@@ -338,6 +338,7 @@ export function CartPage({
               <bdi dir="ltr">{formatIls(deliveryFeeAgorot)}</bdi>
             </strong>
           </div>
+          <p className="checkout-field-help">{m.pickupNote}</p>
           <div>
             <span>{m.total}</span>
             <strong aria-label={`${m.total} ${formatIls(orderTotal)}`}>

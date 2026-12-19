@@ -21,10 +21,12 @@ export interface WhatsAppOrderLine {
 export function whatsAppOrderMessage(order: {
   publicReference: string;
   lines: readonly WhatsAppOrderLine[];
+  fulfillmentMethod?: "delivery" | "pickup";
   itemsSubtotalAgorot: number;
   deliveryFeeAgorot: number | null;
   finalTotalAgorot: number | null;
 }): string {
+  const pickup = order.fulfillmentMethod === "pickup";
   const lines = order.lines.map((line) => {
     const detail = [line.options, line.unit].filter(Boolean).join(" · ");
     return `• ${line.name}${detail ? ` (${detail})` : ""} × ${line.quantity} = ${formatIls(line.lineSubtotalAgorot)}`;
@@ -34,9 +36,11 @@ export function whatsAppOrderMessage(order: {
     `أريد تأكيد طلبي رقم ${order.publicReference}`,
     ...lines,
     `مجموع المنتجات: ${formatIls(order.itemsSubtotalAgorot)}`,
-    order.deliveryFeeAgorot === null
-      ? "التوصيل: يُؤكَّد لاحقاً"
-      : `التوصيل: ${formatIls(order.deliveryFeeAgorot)}`,
+    pickup
+      ? "طريقة الاستلام: استلام من المحل (بدون رسوم)"
+      : order.deliveryFeeAgorot === null
+        ? "التوصيل: يُؤكَّد لاحقاً"
+        : `التوصيل: ${formatIls(order.deliveryFeeAgorot)}`,
     ...(order.finalTotalAgorot === null
       ? []
       : [`الإجمالي: ${formatIls(order.finalTotalAgorot)}`]),
@@ -65,6 +69,7 @@ export function whatsAppChatUrl(storeE164: string): string | null {
 
 export interface WhatsAppCartQuote {
   lines: readonly WhatsAppOrderLine[];
+  fulfillmentMethod?: "delivery" | "pickup";
   itemsSubtotalAgorot: number;
   deliveryFeeAgorot: number;
   totalAgorot: number;
@@ -97,7 +102,11 @@ export function whatsAppCartMessage(
     ...lines,
     "",
     `${ar ? "المجموع" : "Subtotal"}: ${formatIls(quote.itemsSubtotalAgorot)}`,
-    `${ar ? "التوصيل" : "Delivery"}: ${formatIls(quote.deliveryFeeAgorot)}`,
+    quote.fulfillmentMethod === "pickup"
+      ? ar
+        ? "طريقة الاستلام: استلام من المحل (بدون رسوم)"
+        : "Pickup from the shop (no fee)"
+      : `${ar ? "التوصيل" : "Delivery"}: ${formatIls(quote.deliveryFeeAgorot)}`,
     `${ar ? "الإجمالي" : "Total"}: ${formatIls(quote.totalAgorot)}`,
     ar ? "الدفع نقداً عند الاستلام." : "Cash on delivery.",
     "",

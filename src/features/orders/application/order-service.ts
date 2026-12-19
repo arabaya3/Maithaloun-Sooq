@@ -102,6 +102,7 @@ export class OrderService {
         try {
           priced = await priceCart(transaction, request.items, {
             allowQaProbe,
+            fulfillmentMethod: request.fulfillmentMethod,
           });
         } catch (error) {
           if (error instanceof CartPricingError) {
@@ -153,6 +154,7 @@ export class OrderService {
                 ? "awaiting_whatsapp"
                 : "pending",
             customerNote: request.customerNote,
+            fulfillmentMethod: priced.fulfillmentMethod,
             itemsSubtotalAgorot,
             deliveryFeeAgorot,
             finalTotalAgorot,
@@ -324,6 +326,8 @@ export class OrderService {
     return {
       publicReference: order.publicReference,
       status: order.status,
+      fulfillmentMethod:
+        order.fulfillmentMethod === "pickup" ? "pickup" : "delivery",
       itemsSubtotalAgorot: order.itemsSubtotalAgorot,
       deliveryFeeAgorot: order.deliveryFeeAgorot,
       finalTotalAgorot: order.finalTotalAgorot,

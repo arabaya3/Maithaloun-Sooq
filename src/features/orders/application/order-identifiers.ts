@@ -31,6 +31,9 @@ export function createOrderRequestFingerprint(
     ...(request.checkoutChannel === "whatsapp"
       ? { checkoutChannel: "whatsapp" }
       : {}),
+    ...(request.fulfillmentMethod === "pickup"
+      ? { fulfillmentMethod: "pickup" }
+      : {}),
   };
 
   return createHash("sha256")

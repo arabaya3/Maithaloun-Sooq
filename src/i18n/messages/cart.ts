@@ -40,6 +40,7 @@ const ar = {
   orderLines: "منتجات الطلب",
   subtotal: "مجموع المنتجات",
   delivery: "التوصيل",
+  pickupNote: "الاستلام من المحل بدون رسوم، تختاره عند إرسال الطلب.",
   total: "الإجمالي",
   pricesRechecked: "تُراجع الأسعار والتوفر مرة أخرى عند تأكيد الطلب.",
   reviewMarked: "راجع المنتجات المعلَّمة في السلة قبل المتابعة.",
@@ -94,6 +95,7 @@ const en: typeof ar = {
   orderLines: "Items in your order",
   subtotal: "Subtotal",
   delivery: "Delivery",
+  pickupNote: "Pickup from the shop is free; choose it when you place the order.",
   total: "Total",
   pricesRechecked:
     "Prices and availability are checked again when you place your order.",
