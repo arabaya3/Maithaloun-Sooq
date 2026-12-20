@@ -3243,3 +3243,167 @@ body:has(.storefront-font-scope) {
     transform: none;
   }
 }
+
+/* ───────────────────────── Desktop header refresh ─────────────────────────
+   Wider screens only; the phone header and bottom bar stay as they are. */
+@media (min-width: 48rem) {
+  .site-header {
+    border-bottom: 0;
+    background: var(--ivory);
+    box-shadow: 0 1px 0 var(--hairline), 0 8px 24px -18px rgb(14 90 47 / 35%);
+  }
+
+  .site-header .header-bar,
+  .site-header.site-header-no-search .header-bar {
+    padding-block: 0.85rem;
+    gap: var(--space-5, 1.25rem);
+  }
+
+  /* Search: the centre of the bar, a soft field that lights up green on focus. */
+  .site-header .header-search {
+    justify-self: center;
+    width: 100%;
+    max-width: 40rem;
+  }
+
+  .site-header .search-wrap input {
+    min-height: 3rem;
+    border: 1.5px solid var(--hairline);
+    background: var(--white);
+    box-shadow: 0 1px 2px rgb(21 36 27 / 5%);
+    font-size: var(--text-sm);
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .site-header .search-wrap input:hover {
+    border-color: rgb(14 90 47 / 28%);
+  }
+
+  .site-header .search-wrap input:focus-visible {
+    border-color: var(--forest);
+    outline: none;
+    box-shadow: 0 0 0 4px rgb(14 90 47 / 12%);
+  }
+
+  .site-header .search-wrap > svg {
+    color: var(--forest);
+  }
+
+  /* Language: a quiet pill; cart: the one solid green action. */
+  .site-header .header-language {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    transition: background-color 150ms ease;
+  }
+
+  .site-header .header-language:hover {
+    background: var(--surface-warm);
+  }
+
+  .site-header .cart-button {
+    flex-direction: row;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 1.1rem 1.25rem;
+    color: var(--white);
+    border-radius: var(--radius-pill);
+    background: var(--forest);
+    box-shadow: 0 6px 16px -8px rgb(14 90 47 / 60%);
+    transition:
+      background-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .site-header .cart-button:hover {
+    color: var(--white);
+    background: var(--action-hover);
+    transform: translateY(-1px);
+  }
+
+  .site-header .cart-button .header-action-label {
+    display: inline;
+    color: inherit;
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .site-header .cart-button .cart-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  /* The count sits beside the bag in the pill instead of over it. */
+  .site-header .cart-button .cart-count {
+    position: static;
+    order: 2;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    color: var(--forest);
+    background: var(--white);
+    box-shadow: none;
+    font-size: 0.75rem;
+    line-height: 1.35rem;
+  }
+
+  /* Categories row: pills on a white band, the current page filled. */
+  .desktop-navigation {
+    border-top: 1px solid var(--hairline);
+    background: var(--white);
+  }
+
+  .desktop-navigation-row {
+    gap: 0.35rem;
+    padding-block: 0.45rem;
+  }
+
+  .desktop-navigation a {
+    min-height: 2.5rem;
+    padding-inline: 0.95rem;
+    border-radius: var(--radius-pill);
+    color: var(--text);
+    font-weight: 600;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .desktop-navigation a:hover {
+    color: var(--forest);
+    background: var(--surface-warm);
+  }
+
+  .desktop-navigation a[aria-current="page"],
+  .desktop-navigation a[aria-current="true"] {
+    color: var(--forest);
+    background: rgb(14 90 47 / 10%);
+    box-shadow: inset 0 0 0 1.5px rgb(14 90 47 / 30%);
+    font-weight: 700;
+  }
+
+  .desktop-navigation .desktop-navigation-all {
+    padding-inline: 0.95rem 1.1rem !important;
+    margin-inline-end: 0.35rem;
+    color: var(--white);
+    background: var(--forest);
+  }
+
+  .desktop-navigation .desktop-navigation-all:hover,
+  .desktop-navigation .desktop-navigation-all[aria-current] {
+    color: var(--white);
+    background: var(--action-hover);
+  }
+
+  .desktop-navigation a[href$="/request-product"] {
+    color: var(--forest);
+    border: 1.5px dashed rgb(14 90 47 / 35%);
+  }
+}
+
+@media (min-width: 48rem) and (prefers-reduced-motion: reduce) {
+  .site-header .cart-button:hover {
+    transform: none;
+  }
+}
