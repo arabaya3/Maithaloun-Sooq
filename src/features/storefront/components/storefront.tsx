@@ -1,6 +1,13 @@
 "use client";
 
-import { Check, LayoutGrid, PackageSearch, Search, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  LayoutGrid,
+  PackageSearch,
+  Search,
+  X,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 
 import { categoryIcons } from "@/features/catalog/components/category-icons";
@@ -96,9 +103,11 @@ function ProductSearch({
 function CategoryPicker({
   categories,
   covers,
+  counts,
 }: {
   categories: readonly ProductCategory[];
   covers: ReadonlyMap<string, Product>;
+  counts: ReadonlyMap<string, number>;
 }) {
   const { m, locale } = useI18n();
   if (!categories.length) return null;
@@ -106,14 +115,19 @@ function CategoryPicker({
     <section className="categories-section" aria-labelledby="categories-title">
       <div className="home-section-heading">
         <h2 id="categories-title">{m.store.shopByCategory}</h2>
-        <Link href="/categories" className="home-section-link">
+        <Link
+          href="/categories"
+          className="home-section-link category-all-link"
+        >
           {m.store.allCategories}
+          <ArrowLeft aria-hidden="true" className="category-all-arrow" />
         </Link>
       </div>
       <ul className="category-list">
         {categories.map((category) => {
           const Icon = categoryIcons[category.icon] ?? LayoutGrid;
           const cover = covers.get(category.code);
+          const count = counts.get(category.code) ?? 0;
           return (
             <li key={category.code}>
               <Link
@@ -136,8 +150,15 @@ function CategoryPicker({
                     <Icon />
                   )}
                 </span>
-                <span className="category-label">
-                  {localizedCategoryName(category, locale)}
+                <span className="category-text">
+                  <span className="category-label">
+                    {localizedCategoryName(category, locale)}
+                  </span>
+                  {count > 0 ? (
+                    <span className="category-count">
+                      {m.store.categoryTileCount(count)}
+                    </span>
+                  ) : null}
                 </span>
               </Link>
             </li>
@@ -240,6 +261,16 @@ export function Storefront({
   useListScrollRestore(filtersReady);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const covers = useMemo(() => categoryCovers(products), [products]);
+  const tileCounts = useMemo(
+    () =>
+      new Map(
+        categories.map((item) => [
+          item.code,
+          products.filter((product) => isInCategory(product, item.code)).length,
+        ]),
+      ),
+    [categories, products],
+  );
   const dailyCategory =
     categories.find((item) => item.code === daily?.code) ?? null;
   const dailyProducts = useMemo(() => {
@@ -319,7 +350,11 @@ export function Storefront({
               products={dailyProducts}
               productCount={dailyProductCount}
             />
-            <CategoryPicker categories={categories} covers={covers} />
+            <CategoryPicker
+              categories={categories}
+              covers={covers}
+              counts={tileCounts}
+            />
           </div>
         )}
         <section

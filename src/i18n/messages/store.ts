@@ -66,6 +66,14 @@ const ar = {
   viewAll: "عرض الكل",
   todayCategory: "قسم اليوم",
   shopCategoryCta: (name: string) => `تسوّق ${name}`,
+  categoryTileCount: (count: number) =>
+    count === 1
+      ? "منتج واحد"
+      : count === 2
+        ? "منتجان"
+        : count <= 10
+          ? `${count} منتجات`
+          : `${count} منتج`,
   categoryProductCount: (count: number) =>
     count === 1
       ? "منتج واحد في هذا القسم"
@@ -157,8 +165,12 @@ const en: typeof ar = {
   viewAll: "View all",
   todayCategory: "Today’s category",
   shopCategoryCta: (name: string) => `Shop ${name}`,
+  categoryTileCount: (count: number) =>
+    count === 1 ? "1 product" : `${count} products`,
   categoryProductCount: (count: number) =>
-    count === 1 ? "1 product in this category" : `${count} products in this category`,
+    count === 1
+      ? "1 product in this category"
+      : `${count} products in this category`,
   dailyShop: "Shop the category",
   dailyDiscover: (name: string) => `Discover ${name}`,
   dailyCarousel: (name: string) => `Products from ${name}`,
