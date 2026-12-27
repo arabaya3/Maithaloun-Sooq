@@ -10,7 +10,6 @@ const staticPaths = [
   "/",
   "/products",
   "/categories",
-  "/offers",
   "/brands",
   "/delivery",
   "/contact",
