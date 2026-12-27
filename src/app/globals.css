@@ -5023,3 +5023,9 @@ html[data-launch="skip"] .launch-splash {
   opacity: 0.65;
   cursor: wait;
 }
+
+.store-footer-copyright {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
