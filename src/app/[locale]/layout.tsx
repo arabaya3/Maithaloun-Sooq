@@ -24,7 +24,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const [locale, m] = await Promise.all([getLocale(), getMessages()]);
   return {
     ...baseMetadata,
-    title: { default: "MAYTHA MARKET", template: "%s | MAYTHA MARKET" },
+    title: {
+      default: locale === "ar" ? "ميثا ماركت | MAYTHA MARKET" : "MAYTHA MARKET",
+      template: "%s | MAYTHA MARKET",
+    },
     description: m.meta.siteDescription,
     openGraph: {
       siteName: "MAYTHA MARKET",
