@@ -13,7 +13,7 @@ import {
   Plus,
   ReceiptText,
   ShoppingBag,
-  Sparkles,
+  Inbox,
   Truck,
   Warehouse,
   type LucideIcon,
@@ -404,7 +404,7 @@ export default async function AdminTodayPage() {
                 ))}
               </ul>
             ) : (
-              <EmptyState Icon={Sparkles} title="لا توجد طلبات تنتظرك">
+              <EmptyState Icon={Inbox} title="لا توجد طلبات تنتظرك">
                 <p className="admin-muted">
                   الطلبات الجديدة تظهر هنا فور وصولها.
                 </p>

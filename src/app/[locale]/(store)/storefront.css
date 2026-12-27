@@ -3066,15 +3066,6 @@ body:has(.storefront-font-scope) {
   filter: blur(1.5px);
 }
 
-.daily-scene-sparkle {
-  position: absolute;
-  z-index: 3;
-  inset-block-start: 0.9rem;
-  inset-inline-start: 0.6rem;
-  width: 1.5rem;
-  height: auto;
-  color: #f2be3c;
-}
 
 .daily-scene-pedestal {
   position: absolute;
@@ -3204,11 +3195,6 @@ body:has(.storefront-font-scope) {
     width: 8rem;
   }
 
-  .daily-scene-sparkle {
-    inset-block-start: 2rem;
-    inset-inline-start: 18%;
-    width: 2rem;
-  }
 
   .daily-scene-pedestal {
     inset-block-end: 1.6rem;
