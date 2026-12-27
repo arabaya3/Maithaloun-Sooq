@@ -58,17 +58,6 @@ function Sprig({ className }: { className: string }) {
   );
 }
 
-/** Two small four-point sparkles. Decoration only. */
-function Sparkle() {
-  const star = "M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z";
-  return (
-    <svg className="daily-scene-sparkle" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-      <path d={star} fill="currentColor" transform="translate(0 14)" />
-      <path d={star} fill="currentColor" transform="translate(22 0) scale(0.7)" />
-    </svg>
-  );
-}
-
 function useReducedMotion() {
   // Still until the browser says otherwise: the server render never starts anything moving.
   const [reduced, setReduced] = useState(true);
@@ -233,7 +222,6 @@ export function DailyCategoryBanner({
           aria-live={rotation.autoplay ? "off" : "polite"}
         >
           <Sprig className="daily-scene-plant" />
-          <Sparkle />
           <span className="daily-scene-pedestal" aria-hidden="true" />
           {groups.map((group, index) => {
             const active = index === rotation.active;

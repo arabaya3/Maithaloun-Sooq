@@ -29,9 +29,6 @@ export function StorefrontLoadingSkeleton() {
               unoptimized
               className="rounded-xl"
             />
-            <span className="absolute -end-4 -top-2 text-xl text-[#40865a]">
-              ✦
-            </span>
           </div>
         </div>
       </main>

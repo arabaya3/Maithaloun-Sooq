@@ -955,3 +955,109 @@
   background: transparent;
   scroll-margin-block-start: 6rem;
 }
+
+/* Direction one, refined: a shop's back office, not a template. Paper-white chrome, hairline rules
+   instead of tinted boxes, and figures set in tabular numerals so columns line up like a ledger. */
+.admin-direction-one {
+  --admin-bg: #f6f5f1;
+  --admin-border: #e3e1d8;
+  --admin-divider: #eeece5;
+  --admin-nav-selected: #edf1e8;
+}
+
+.admin-direction-one .admin-topbar,
+.admin-direction-one .admin-mobile-header {
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  border-block-end: 1px solid var(--admin-border);
+}
+
+.admin-direction-one .admin-topbar-title {
+  color: var(--admin-text);
+  font-size: 1.05rem;
+  font-weight: 750;
+}
+
+.admin-direction-one .admin-wordmark {
+  color: var(--admin-forest);
+}
+
+.admin-direction-one .admin-mobile-header-action {
+  color: var(--admin-text);
+  border-color: var(--admin-border);
+}
+
+.admin-direction-one .admin-mobile-header-action:hover {
+  background: var(--admin-nav-selected);
+}
+
+.admin-direction-one .admin-topbar :is(input[type="search"], .admin-global-search input) {
+  background: var(--admin-bg);
+  border-color: transparent;
+}
+
+.admin-direction-one .admin-sidebar .admin-nav a[aria-current="page"],
+.admin-direction-one .admin-sidebar .admin-nav-link[aria-current="page"] {
+  background: transparent;
+  box-shadow: inset -3px 0 var(--admin-forest);
+  border-radius: 0;
+}
+
+.admin-direction-one :is(.admin-today-card, .admin-panel, .admin-kpi-strip, .admin-order-card, .admin-product-item) {
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.admin-direction-one .admin-kpi-value,
+.admin-direction-one .admin-num,
+.admin-direction-one .admin-order-summary strong {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.admin-direction-one .admin-kpi-label {
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--admin-muted);
+}
+
+.admin-direction-one .admin-quick-list {
+  gap: 0;
+}
+
+.admin-direction-one .admin-quick-list li + li {
+  border-block-start: 1px solid var(--admin-divider);
+}
+
+.admin-direction-one .admin-quick-list a {
+  background: transparent;
+  border-radius: 0;
+  padding-inline: 0.25rem;
+  min-block-size: 3rem;
+  font-weight: 650;
+}
+
+.admin-direction-one .admin-quick-list a svg {
+  color: var(--admin-forest);
+}
+
+.admin-direction-one .admin-quick-list a:hover {
+  background: transparent;
+  color: var(--admin-forest);
+}
+
+.admin-direction-one .admin-empty-state {
+  border: 0;
+  background: transparent;
+  padding-block: 1.25rem;
+}
+
+.admin-direction-one .admin-empty-state svg {
+  color: var(--admin-muted);
+  opacity: 0.7;
+}
+
+/* The disclosure already draws its own chevron icon; drop the older CSS arrow. */
+.admin-direction-one .admin-disclosure > summary::after {
+  content: none;
+}
