@@ -315,9 +315,9 @@
   }
 
   .admin-app .admin-mobile-header-action {
-    inline-size: 40px;
+    inline-size: 44px;
     block-size: 44px;
-    min-inline-size: 40px;
+    min-inline-size: 44px;
     border-radius: 10px;
   }
 
@@ -331,7 +331,8 @@
   }
 
   .admin-app .admin-body {
-    padding: 1rem 0.85rem;
+    padding-block-start: 1rem;
+    padding-inline: 0.85rem;
   }
 
   .admin-app .admin-bottom-nav {
@@ -684,7 +685,8 @@
     padding-inline: 0.85rem;
   }
   .admin-direction-one .admin-body {
-    padding: 0.9rem 0.85rem;
+    padding-block-start: 0.9rem;
+    padding-inline: 0.85rem;
   }
   .admin-direction-one .admin-form-section {
     padding: 0.9rem;
@@ -962,6 +964,8 @@
   --admin-bg: #f6f5f1;
   --admin-border: #e3e1d8;
   --admin-divider: #eeece5;
+  /* Darker than before so muted text on the divider tint keeps 4.5:1. */
+  --admin-muted: #535f58;
   --admin-nav-selected: #edf1e8;
 }
 
@@ -1060,4 +1064,11 @@
 /* The disclosure already draws its own chevron icon; drop the older CSS arrow. */
 .admin-direction-one .admin-disclosure > summary::after {
   content: none;
+}
+
+/* The header wordmark is a link home: give it a full 44px tap height. */
+.admin-direction-one .admin-wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
 }
