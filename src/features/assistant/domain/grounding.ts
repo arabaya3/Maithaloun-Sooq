@@ -79,3 +79,44 @@ export function checkGrounding(input: {
   }
   return null;
 }
+
+function hasUngroundedFigure(text: string, known: Set<string>): boolean {
+  for (const match of text.matchAll(FIGURE)) {
+    const value = toNumber(match[1] ?? match[2] ?? "");
+    if (Number.isFinite(value) && !known.has(String(value))) return true;
+  }
+  return false;
+}
+
+/** Drops only the sentences that carry an unconfirmed figure; the rest of the reply (often the question) stays. */
+export function withoutUngroundedFigures(input: {
+  text: string;
+  evidence: readonly string[];
+}): string {
+  const known = numbersIn(input.evidence.join(" "));
+  return input.text
+    .split("\n")
+    .map((line) =>
+      line
+        .split(/(?<=[.!؟?])\s+/u)
+        .filter((sentence) => !hasUngroundedFigure(toLatinDigits(sentence), known))
+        .join(" ")
+        .trim(),
+    )
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/** What a draft still needs, asked plainly, for when the model's own reply cannot be shown. */
+export function draftQuestion(missing: readonly string[]): string | null {
+  if (!missing.length) return null;
+  const publication = missing.includes("حالة الظهور");
+  const rest = missing.filter((item) => item !== "حالة الظهور");
+  const parts: string[] = [];
+  if (rest.length) parts.push(`ناقصني للمسودة: ${rest.join("، ")}.`);
+  if (publication) {
+    parts.push("بدك المنتج ينزل منشور بالمتجر، ولا يضل مسودة مخفية؟");
+  }
+  return parts.join("\n");
+}

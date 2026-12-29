@@ -923,6 +923,56 @@ describe("server-side product draft", () => {
     );
     expect(row?.status).toBe("expired");
   });
+
+  it("a new conversation ends the old one's draft and unconfirmed card", async () => {
+    const saved = conversationId;
+    const old = await conversations.ensure(owner, null);
+    conversationId = old;
+    try {
+      await exec("startProductDraft", {
+        fields: {
+          nameAr: "أقراص مسودة قديمة",
+          price: "12 شيكل",
+          category: "مستلزمات منزلية",
+          publication: "draft",
+        },
+      });
+      const prepared = (await exec("prepareProductFromDraft", {
+        acceptPlaceholder: true,
+      })) as { status: string; confirmationId: string };
+      expect(prepared.status).toBe("awaiting_confirmation");
+
+      const fresh = await conversations.startFresh(owner, old);
+      expect(fresh).not.toBe(old);
+      expect(await conversations.owns(owner, old)).toBe(false);
+      expect(await conversations.latest(owner)).toBe(fresh);
+      const [cardRow] = await db
+        .select({ status: adminAssistantConfirmations.status })
+        .from(adminAssistantConfirmations)
+        .where(eq(adminAssistantConfirmations.id, prepared.confirmationId));
+      expect(cardRow?.status).toBe("cancelled");
+      const leftover = await client.unsafe(
+        "select id from admin_assistant_product_drafts where conversation_id = $1",
+        [old],
+      );
+      expect(leftover).toHaveLength(0);
+
+      // The next product request starts on a clean slate instead of queueing behind the old draft.
+      conversationId = fresh;
+      expect(await exec("getProductDraft", {})).toMatchObject({
+        code: "missing_draft",
+      });
+      expect(
+        await exec("startProductDraft", { fields: { nameAr: "منتج جديد" } }),
+      ).toMatchObject({ status: "draft" });
+      // Someone else's conversation id is never ended.
+      const notMine = await conversations.startFresh(operator, fresh);
+      expect(await conversations.owns(owner, fresh)).toBe(true);
+      expect(notMine).not.toBe(fresh);
+    } finally {
+      conversationId = saved;
+    }
+  });
 });
 
 describe("wizard option plan through the assistant", () => {
