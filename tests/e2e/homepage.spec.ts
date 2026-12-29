@@ -135,7 +135,7 @@ test("home: compact header, today's category, category cards, new arrivals and n
 
   const banner = page.locator(".daily-category");
   await expect(banner).toBeVisible();
-  await expect(banner.getByText("قسم اليوم")).toBeVisible();
+  await expect(banner.getByText("قسم اليوم")).toHaveCount(0);
   const code = await banner.getAttribute("data-category-id");
   expect(code).toBeTruthy();
   await expect(banner.getByRole("link", { name: /^تسوّق/ })).toHaveAttribute(

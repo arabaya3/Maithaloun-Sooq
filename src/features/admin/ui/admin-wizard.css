@@ -8,9 +8,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-1);
   min-height: 3.5rem;
-  padding: 0.375rem 0.25rem;
+  padding: 0.375rem var(--space-1);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-md);
   background: var(--admin-surface);
@@ -42,7 +42,7 @@ a.admin-step-link {
 
 .admin-wizard-form {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .admin-wizard-form > h2 {
@@ -53,7 +53,7 @@ a.admin-step-link {
 .admin-wizard-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .admin-wizard-actions > .admin-btn-primary {
@@ -62,7 +62,7 @@ a.admin-step-link {
 
 .admin-wizard-shapes {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 @media (min-width: 48rem) {
@@ -73,9 +73,9 @@ a.admin-step-link {
 
 .admin-wizard-option {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-3);
   margin: 0;
-  padding: 0.75rem;
+  padding: var(--space-3);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-md);
 }
@@ -84,7 +84,7 @@ a.admin-step-link {
 .admin-wizard-value-row {
   display: flex;
   align-items: flex-end;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .admin-wizard-option-head > label,
@@ -96,7 +96,7 @@ a.admin-step-link {
 .admin-wizard-presets {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .admin-wizard-combinations .admin-check {
@@ -106,7 +106,7 @@ a.admin-step-link {
 .admin-wizard-other {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1rem;
+  gap: var(--space-2) var(--space-4);
 }
 
 .admin-wizard-other a {
@@ -120,17 +120,17 @@ a.admin-step-link {
 
 .admin-wizard-saved {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .admin-wizard-guide {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .admin-wizard-nav {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .admin-wizard-nav > .admin-btn-primary {
@@ -140,7 +140,7 @@ a.admin-step-link {
 /* The options step is not a plain form, so its labels get the form layout here. */
 .admin-wizard-form label:not(.admin-check) {
   display: grid;
-  gap: 0.25rem;
+  gap: var(--space-1);
   font-weight: 600;
 }
 
@@ -168,7 +168,7 @@ a.admin-step-link {
 .admin-wizard-variant-cards > ul,
 .admin-image-mapping-list {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -180,7 +180,7 @@ a.admin-step-link {
 .admin-publish-review {
   display: grid;
   gap: 0.6rem;
-  padding: 1rem;
+  padding: var(--space-4);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius);
   background: var(--admin-surface);
@@ -189,14 +189,14 @@ a.admin-step-link {
 .admin-wizard-variant-card form,
 .admin-publish-review form {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .admin-wizard-variant-card h3 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   margin: 0;
   font-size: 1rem;
 }
@@ -223,13 +223,13 @@ a.admin-step-link {
 
 .admin-wizard-variant-card-toggles {
   display: grid;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 
 .admin-wizard-variant-card-toggles label {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   min-height: var(--admin-touch);
 }
 
@@ -239,13 +239,13 @@ a.admin-step-link {
 
 .admin-image-mapping {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .admin-image-mapping-upload {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .admin-image-mapping-upload label {
@@ -262,14 +262,14 @@ a.admin-step-link {
 
 .admin-review-summary {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--space-2);
   margin: 0;
 }
 
 .admin-review-summary div {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .admin-review-summary dt {
@@ -282,13 +282,13 @@ a.admin-step-link {
 }
 
 .admin-review-problems ul {
-  margin: 0.25rem 0 0;
-  padding-inline-start: 1.25rem;
+  margin: var(--space-1) 0 0;
+  padding-inline-start: var(--space-5);
 }
 
 .admin-publish-review fieldset {
   display: grid;
-  gap: 0.25rem;
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   border: 0;
@@ -301,7 +301,7 @@ a.admin-step-link {
 
 .admin-category-mover {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .admin-category-mover-target {
@@ -321,5 +321,5 @@ a.admin-step-link {
 .admin-category-mover-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }

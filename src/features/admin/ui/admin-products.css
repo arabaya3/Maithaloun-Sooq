@@ -2,20 +2,20 @@
 
 .admin-status-tabs {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-2);
   overflow-x: auto;
-  padding-bottom: 0.25rem;
+  padding-bottom: var(--space-1);
   scrollbar-width: thin;
 }
 
 .admin-status-tabs a {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   min-height: var(--admin-touch);
-  padding: 0 1rem;
+  padding: 0 var(--space-4);
   border: 1px solid var(--admin-border);
-  border-radius: 999px;
+  border-radius: var(--admin-radius-sm);
   background: var(--admin-surface);
   font-weight: 600;
   text-decoration: none;
@@ -87,7 +87,7 @@
 /* Phone cards */
 .admin-product-cards {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 @media (min-width: 64rem) {
@@ -100,8 +100,8 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
-  gap: 0.75rem;
-  padding: 1rem;
+  gap: var(--space-3);
+  padding: var(--space-4);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-lg);
   background: var(--admin-surface);
@@ -135,7 +135,7 @@
 .admin-product-item-side {
   display: grid;
   justify-items: end;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 /* Bulk bar: above the bottom navigation on phones, at the bottom of the viewport on desktop. */
@@ -147,8 +147,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding: 0.75rem 1rem;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--admin-forest);
   border-radius: var(--admin-radius-lg);
   background: var(--admin-surface);
@@ -168,7 +168,7 @@
 .admin-bulk-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .admin-confirm-backdrop {
@@ -177,7 +177,7 @@
   z-index: 120;
   display: grid;
   place-items: center;
-  padding: 1rem;
+  padding: var(--space-4);
   background: rgb(14 31 43 / 58%);
   backdrop-filter: blur(3px);
 }
@@ -185,8 +185,8 @@
 .admin-confirm-dialog {
   width: min(100%, 31rem);
   display: grid;
-  gap: 1rem;
-  padding: 1.25rem;
+  gap: var(--space-4);
+  padding: var(--space-5);
   border: 1px solid var(--admin-danger-border);
   border-radius: 1.25rem;
   background: var(--admin-surface);
@@ -252,7 +252,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1rem;
+  gap: var(--space-2) var(--space-4);
 }
 
 .admin-workspace-title h1 {
@@ -268,10 +268,10 @@
   top: calc(3.5rem + env(safe-area-inset-top));
   z-index: 25;
   display: flex;
-  gap: 0.25rem;
+  gap: var(--space-1);
   overflow-x: auto;
-  margin-inline: -1rem;
-  padding: 0.5rem 1rem;
+  margin-inline: -var(--space-4);
+  padding: var(--space-2) var(--space-4);
   background: color-mix(in srgb, var(--admin-bg) 94%, transparent);
   border-bottom: 1px solid var(--admin-border);
   scrollbar-width: none;
@@ -289,8 +289,8 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--admin-touch);
-  padding: 0 1rem;
-  border-radius: 999px;
+  padding: 0 var(--space-4);
+  border-radius: var(--admin-radius-sm);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -307,9 +307,9 @@
 
 .admin-workspace-section {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-4);
   min-width: 0;
-  padding: 1.25rem;
+  padding: var(--space-5);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-lg);
   background: var(--admin-surface);
@@ -317,7 +317,7 @@
 }
 
 .admin-workspace-section-title {
-  padding-bottom: 0.75rem;
+  padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--admin-divider);
 }
 
@@ -347,19 +347,19 @@
     margin-inline-start: auto;
     width: fit-content;
     min-width: 14rem;
-    padding-inline: 2rem;
+    padding-inline: var(--space-8);
   }
 }
 
 .admin-stock-summary {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .admin-stock-summary > li {
   display: grid;
-  gap: 0.5rem;
-  padding: 1rem;
+  gap: var(--space-2);
+  padding: var(--space-4);
   border: 1px solid var(--admin-divider);
   border-radius: var(--admin-radius-md);
 }
@@ -377,13 +377,13 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .admin-stock-summary-figures {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-  gap: 0.5rem 1rem;
+  gap: var(--space-2) var(--space-4);
   margin: 0;
 }
 
@@ -429,13 +429,13 @@
 /* New product: three large route cards (spec §6). */
 .admin-route-cards {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 @media (min-width: 64rem) {
   .admin-route-cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
+    gap: var(--space-4);
   }
 }
 
@@ -443,10 +443,10 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-4);
   min-height: 6.5rem;
   height: 100%;
-  padding: 1.25rem;
+  padding: var(--space-5);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-lg);
   background: var(--admin-surface);
@@ -475,7 +475,7 @@
 
 .admin-route-card-text {
   display: grid;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 
 .admin-route-card-text strong {
@@ -491,8 +491,8 @@
 /* Readiness checklist */
 .admin-readiness {
   display: grid;
-  gap: 0.75rem;
-  padding: 1.25rem;
+  gap: var(--space-3);
+  padding: var(--space-5);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-lg);
   background: var(--admin-surface);
@@ -503,12 +503,12 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .admin-readiness-list {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 @media (min-width: 64rem) {
@@ -521,7 +521,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.625rem;
-  padding: 0.75rem;
+  padding: var(--space-3);
   border-radius: var(--admin-radius-md);
   background: var(--admin-bg);
 }
@@ -563,8 +563,8 @@
 }
 
 .admin-readiness-list ul {
-  margin: 0.25rem 0 0;
-  padding-inline-start: 1.25rem;
+  margin: var(--space-1) 0 0;
+  padding-inline-start: var(--space-5);
   list-style: disc;
   font-size: 0.875rem;
   overflow-wrap: anywhere;
@@ -573,8 +573,8 @@
 /* Danger zone */
 .admin-danger-zone {
   display: grid;
-  gap: 1rem;
-  padding: 1.25rem;
+  gap: var(--space-4);
+  padding: var(--space-5);
   border: 1px solid var(--admin-danger-border);
   border-radius: var(--admin-radius-lg);
   background: var(--admin-surface);
@@ -582,8 +582,8 @@
 
 .admin-danger-block {
   display: grid;
-  gap: 0.75rem;
-  padding: 1rem;
+  gap: var(--space-3);
+  padding: var(--space-4);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-md);
 }
@@ -594,12 +594,12 @@
 }
 
 .admin-danger-block h3 {
-  margin: 0 0 0.25rem;
+  margin: 0 0 var(--space-1);
 }
 
 .admin-danger-block ul {
-  margin: 0.25rem 0;
-  padding-inline-start: 1.25rem;
+  margin: var(--space-1) 0;
+  padding-inline-start: var(--space-5);
   list-style: disc;
 }
 
@@ -625,20 +625,20 @@
 
 .admin-danger-confirm {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 /* Manual draft */
 .admin-product-draft {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .admin-draft-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 
 .admin-draft-status {
@@ -649,7 +649,7 @@
 .admin-readiness-list > li > div {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: 0.75rem;
+  column-gap: var(--space-3);
 }
 
 .admin-readiness-list > li > div > p,
@@ -658,7 +658,7 @@
 }
 
 .admin-readiness-list > li {
-  padding-block: 0.25rem;
+  padding-block: var(--space-1);
   align-items: center;
 }
 
@@ -684,7 +684,7 @@
   align-items: center;
   justify-content: center;
   min-height: var(--admin-control);
-  padding: 0 1.25rem;
+  padding: 0 var(--space-5);
   border: 1px solid var(--admin-forest);
   border-radius: var(--admin-radius-md);
   background: var(--admin-forest);
@@ -729,13 +729,13 @@
 .admin-product-item-side {
   display: grid;
   justify-items: end;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 .admin-quick-edit {
   display: grid;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-  padding: 0.75rem;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius);
   background: var(--admin-bg);
@@ -751,7 +751,7 @@
   display: grid;
   grid-template-columns: minmax(6rem, 1fr) repeat(2, minmax(5rem, 7rem));
   align-items: end;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 .admin-quick-edit-label {
   align-self: center;
@@ -760,7 +760,7 @@
 }
 .admin-quick-edit label {
   display: grid;
-  gap: 0.25rem;
+  gap: var(--space-1);
   font-size: 0.85rem;
 }
 .admin-quick-edit input {
@@ -774,7 +774,7 @@
 }
 .admin-quick-edit-actions {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 .admin-bulk-move {
   display: inline-flex;
@@ -788,7 +788,7 @@
   border-radius: var(--admin-radius);
   background: var(--admin-surface);
   font: inherit;
-  padding: 0 0.5rem;
+  padding: 0 var(--space-2);
 }
 @media (max-width: 30rem) {
   .admin-quick-edit li {
@@ -810,7 +810,7 @@
 .admin-product-row-actions {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 .admin-delete-shortcut {
   color: var(--admin-danger);

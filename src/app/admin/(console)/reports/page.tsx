@@ -121,7 +121,7 @@ export default async function ReportsPage({
         }
       />
 
-      <nav className="admin-tabs" aria-label="الفترة">
+      <nav className="admin-tabs admin-period-tabs" aria-label="الفترة">
         {reportPresets.map((item) => (
           <Link
             key={item}
@@ -283,13 +283,14 @@ export default async function ReportsPage({
             </bdi>
           </Figure>
           <Figure
-            label="تصحيحات الجرد في الفترة"
-            note={`${stockCount.corrections.count} تصحيح`}
+            label={`زيادة في الجرد (${stockCount.corrections.count} تصحيح)`}
           >
-            زيادة <Quantity milli={stockCount.corrections.foundMilli} /> (
-            <Money agorot={stockCount.corrections.foundValueAgorot} />) · نقص{" "}
-            <Quantity milli={stockCount.corrections.missingMilli} /> (
-            <Money agorot={stockCount.corrections.missingValueAgorot} />)
+            <Quantity milli={stockCount.corrections.foundMilli} /> ·{" "}
+            <Money agorot={stockCount.corrections.foundValueAgorot} />
+          </Figure>
+          <Figure label="نقص في الجرد">
+            <Quantity milli={stockCount.corrections.missingMilli} /> ·{" "}
+            <Money agorot={stockCount.corrections.missingValueAgorot} />
           </Figure>
           <Figure
             label="تالف ومنتهي الصلاحية"

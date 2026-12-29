@@ -3,16 +3,16 @@
 .admin-kpi-strip {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .admin-kpi {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
   min-width: 0;
   min-height: 6rem;
-  padding: 1rem;
+  padding: var(--space-4);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-lg);
   background: var(--admin-surface);
@@ -100,13 +100,13 @@
 
 .admin-today-grid {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .admin-today-main,
 .admin-today-side {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-4);
   align-content: start;
   min-width: 0;
 }
@@ -114,16 +114,16 @@
 @media (min-width: 64rem) {
   .admin-today-grid {
     grid-template-columns: minmax(0, 1fr) 21rem;
-    gap: 1.5rem;
+    gap: var(--space-6);
     align-items: start;
   }
 }
 
 .admin-today-card {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-4);
   min-width: 0;
-  padding: 1.25rem;
+  padding: var(--space-5);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-lg);
   background: var(--admin-surface);
@@ -133,7 +133,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .admin-today-card-head > a {
@@ -148,15 +148,15 @@
 /* Needs action */
 .admin-action-list {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .admin-action-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.5rem 0.75rem;
-  padding: 0.75rem;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3);
   border: 1px solid var(--admin-divider);
   border-radius: var(--admin-radius-md);
 }
@@ -169,7 +169,7 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--admin-touch);
-  gap: 0.25rem;
+  gap: var(--space-1);
   font-weight: 700;
   text-decoration: none;
 }
@@ -191,7 +191,7 @@
 /* Timeline: time on the reading side, a dot on the rail, then the event card. */
 .admin-timeline {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-3);
   position: relative;
 }
 
@@ -199,7 +199,7 @@
   display: grid;
   grid-template-columns: 4.5rem minmax(0, 1fr);
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .admin-timeline-time {
@@ -213,7 +213,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
   min-height: 4rem;
   padding: 0.625rem 0.875rem;
   border: 1px solid var(--admin-border);
@@ -266,7 +266,7 @@
 @media (max-width: 29.99rem) {
   .admin-timeline > li {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.25rem;
+    gap: var(--space-1);
   }
 
   .admin-timeline-time {
@@ -287,7 +287,7 @@
   display: inline-flex;
   align-items: center;
   padding: 0.125rem 0.625rem;
-  border-radius: 999px;
+  border-radius: var(--admin-radius-sm);
   background: var(--admin-divider);
   color: var(--admin-text);
   font-size: 0.8125rem;
@@ -313,15 +313,15 @@
 /* Quick actions */
 .admin-quick-list {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .admin-quick-list a {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
   min-height: 3rem;
-  padding: 0 1rem;
+  padding: 0 var(--space-4);
   border-radius: var(--admin-radius-md);
   background: var(--admin-success-bg);
   font-weight: 700;
@@ -343,16 +343,16 @@
 /* Alerts */
 .admin-alert-list {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .admin-alert-item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
   min-height: 3.5rem;
-  padding: 0.75rem 1rem;
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-md);
   background: var(--admin-surface);
@@ -398,7 +398,7 @@
     inset-inline: 0;
     bottom: calc(4.25rem + env(safe-area-inset-bottom));
     z-index: 35;
-    padding: 0.75rem 1rem;
+    padding: var(--space-3) var(--space-4);
     background: color-mix(in srgb, var(--admin-surface) 94%, transparent);
     border-top: 1px solid var(--admin-border);
   }
@@ -421,8 +421,8 @@
 .admin-error-state {
   display: grid;
   justify-items: center;
-  gap: 0.75rem;
-  padding: 2rem 1.25rem;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-5);
   border: 1px solid var(--admin-danger-border);
   border-radius: var(--admin-radius-lg);
   background: var(--admin-surface);
@@ -434,14 +434,7 @@
 }
 
 .admin-skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--admin-divider),
-    var(--admin-surface),
-    var(--admin-divider)
-  );
-  background-size: 200% 100%;
-  animation: admin-skeleton 1.4s ease-in-out infinite;
+  background: var(--admin-divider);
 }
 
 .admin-skeleton-value {
@@ -490,7 +483,7 @@
 .admin-search-field {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   min-height: var(--admin-touch);
   padding: 0 0.875rem;
   border: 1px solid var(--admin-border);
@@ -523,7 +516,7 @@
   justify-content: center;
   width: var(--admin-touch);
   height: var(--admin-touch);
-  margin-inline-end: -0.75rem;
+  margin-inline-end: -var(--space-3);
   border: 0;
   background: transparent;
   color: var(--admin-muted);
@@ -536,9 +529,9 @@
 
 .admin-search-panel {
   display: grid;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
-  padding: 0.75rem;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-md);
   background: var(--admin-surface);
@@ -555,8 +548,8 @@
 }
 
 .admin-search-group-label {
-  margin: 0 0 0.25rem;
-  padding: 0 0.5rem;
+  margin: 0 0 var(--space-1);
+  padding: 0 var(--space-2);
   color: var(--admin-muted);
   font-size: 0.8125rem;
   font-weight: 700;
@@ -568,7 +561,7 @@
   gap: 0.125rem;
   width: 100%;
   min-height: var(--admin-touch);
-  padding: 0.5rem;
+  padding: var(--space-2);
   border: 0;
   border-radius: var(--admin-radius);
   background: transparent;
@@ -580,7 +573,7 @@
 .admin-search-recent {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   color: var(--admin-text);
 }
 
@@ -606,9 +599,9 @@
 
 .admin-search-note {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--space-2);
   justify-items: start;
-  padding: 0.5rem;
+  padding: var(--space-2);
   color: var(--admin-muted);
   font-size: 0.875rem;
 }
@@ -621,7 +614,7 @@
 .admin-week-summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 .admin-week-summary p {
   display: grid;
@@ -639,11 +632,11 @@
 }
 .admin-week-bars {
   list-style: none;
-  margin: 1rem 0 0;
+  margin: var(--space-4) 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0.5rem;
+  gap: var(--space-2);
   height: 8.5rem;
   align-items: end;
 }
@@ -651,7 +644,7 @@
   display: grid;
   grid-template-rows: 1fr auto;
   height: 100%;
-  gap: 0.25rem;
+  gap: var(--space-1);
   align-items: end;
   justify-items: center;
 }
@@ -669,21 +662,57 @@
   color: var(--admin-muted);
 }
 .admin-week-top-title {
-  margin: 1.25rem 0 0.5rem;
+  margin: var(--space-5) 0 var(--space-2);
   font-size: 1rem;
 }
 .admin-week-top {
   margin: 0;
-  padding-inline-start: 1.25rem;
+  padding-inline-start: var(--space-5);
   display: grid;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 .admin-week-top li {
   display: flex;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 .admin-skeleton-week {
   min-height: 18rem;
+}
+
+/* One-tap shortcuts for the jobs done most from the phone. */
+.admin-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.admin-app .admin-shortcuts a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.5rem;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-lg);
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin-app .admin-shortcuts a > svg {
+  flex: none;
+  color: var(--admin-forest);
+}
+
+.admin-app .admin-shortcuts a:hover {
+  border-color: var(--admin-forest);
+}
+
+@media (min-width: 64rem) {
+  .admin-shortcuts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

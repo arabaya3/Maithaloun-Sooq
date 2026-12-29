@@ -8,6 +8,8 @@ import {
   Camera,
   ChevronLeft,
   ClipboardList,
+  FileScan,
+  ImagePlus,
   HandCoins,
   PackageMinus,
   PackageX,
@@ -263,9 +265,6 @@ export default async function AdminTodayPage() {
 
   const quickActions = [
     can(actor, "sales.record")
-      ? { href: "/admin/sales/photo", label: "بيع بالصورة", Icon: Camera }
-      : null,
-    can(actor, "sales.record")
       ? { href: "/admin/sales/new", label: "بيع سريع", Icon: HandCoins }
       : null,
     can(actor, "stock.view")
@@ -282,12 +281,27 @@ export default async function AdminTodayPage() {
           Icon: ReceiptText,
         }
       : null,
-    can(actor, "reports.view")
+  ].filter((action) => action !== null);
+
+  // The jobs done most from the phone, one tap each; the assistant is the round button.
+  const shortcuts = [
+    can(actor, "sales.record")
+      ? { href: "/admin/sales/photo", label: "بيع بالصورة", Icon: Camera }
+      : null,
+    {
+      href: "/admin/products/new/batch",
+      label: "منتج بالصورة",
+      Icon: ImagePlus,
+    },
+    can(actor, "purchase.record")
       ? {
-          href: "/admin/reports",
-          label: "التقارير",
-          Icon: ChartNoAxesColumn,
+          href: "/admin/inventory/capture",
+          label: "فاتورة بالصورة",
+          Icon: FileScan,
         }
+      : null,
+    can(actor, "reports.view")
+      ? { href: "/admin/reports", label: "التقارير", Icon: ChartNoAxesColumn }
       : null,
   ].filter((action) => action !== null);
 
@@ -303,6 +317,15 @@ export default async function AdminTodayPage() {
           </p>
         </div>
       </header>
+
+      <nav className="admin-shortcuts" aria-label="اختصارات">
+        {shortcuts.map((action) => (
+          <Link key={action.href} href={action.href} prefetch={false}>
+            <action.Icon size={22} aria-hidden="true" />
+            <span>{action.label}</span>
+          </Link>
+        ))}
+      </nav>
 
       <section className="admin-kpi-strip" aria-label="ملخص اليوم">
         <MetricCard
