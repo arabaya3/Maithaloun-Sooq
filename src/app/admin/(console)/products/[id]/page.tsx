@@ -189,7 +189,6 @@ export default async function AdminProductEditPage({
           <ArrowRight size={16} aria-hidden="true" />
           العودة إلى المنتجات
         </Link>
-        <p className="admin-eyebrow">تعديل المنتج</p>
         <div className="admin-workspace-title">
           <h1>
             <bdi>{getProductDisplayName(product)}</bdi>

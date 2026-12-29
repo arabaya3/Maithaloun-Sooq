@@ -91,7 +91,7 @@
   min-height: 44px;
   padding: 0 18px;
   border: 1.5px solid var(--admin-border);
-  border-radius: 999px;
+  border-radius: var(--admin-radius-sm);
   background: var(--admin-bg);
 }
 .sp-chip input:checked + span {
@@ -418,7 +418,7 @@
   min-height: var(--admin-touch, 44px);
   padding-inline: 12px;
   border: 1px solid var(--admin-border);
-  border-radius: 999px;
+  border-radius: var(--admin-radius-sm);
   background: var(--admin-bg);
   font: inherit;
   cursor: pointer;

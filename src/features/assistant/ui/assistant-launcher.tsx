@@ -36,10 +36,6 @@ function AssistantIcon() {
         strokeWidth="1.8"
         strokeLinejoin="round"
       />
-      <path
-        d="M12 6.8l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"
-        fill="currentColor"
-      />
     </svg>
   );
 }

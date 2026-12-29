@@ -547,7 +547,7 @@ body:has(.storefront-font-scope) {
   z-index: -1;
   inset: auto 0 0;
   height: 62%;
-  background: linear-gradient(to top, rgb(17 44 36 / 88%), rgb(17 44 36 / 0%));
+  background: rgb(17 44 36 / 72%);
   content: "";
 }
 
@@ -2418,9 +2418,7 @@ body:has(.storefront-font-scope) {
   overflow: hidden;
   color: var(--white);
   border-radius: calc(var(--radius-card) + 0.25rem);
-  background:
-    radial-gradient(120% 140% at 0% 100%, rgb(163 196 154 / 28%), transparent 55%),
-    linear-gradient(135deg, var(--forest) 0%, var(--forest-deep) 100%);
+  background: var(--forest);
   box-shadow: var(--shadow-raised);
 }
 

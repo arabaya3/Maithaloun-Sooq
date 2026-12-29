@@ -28,9 +28,6 @@ export function Hero({ products }: { products: readonly Product[] }) {
         />
       </div>
       <div className="hero-body">
-        <p className="hero-eyebrow" dir="ltr">
-          MAYTHA MARKET
-        </p>
         <h1 id="hero-title">{m.store.heroTitle}</h1>
         <p className="hero-lead">{m.common.trustLine}</p>
         <a className="hero-cta" href="#catalog">
