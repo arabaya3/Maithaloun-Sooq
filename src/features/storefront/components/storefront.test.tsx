@@ -96,7 +96,7 @@ describe("storefront", () => {
     );
     const banner = container.querySelector(".daily-category")!;
     expect(banner).toHaveAttribute("data-category-id", "kitchen");
-    expect(within(banner as HTMLElement).getByText("قسم اليوم")).toBeVisible();
+    expect(within(banner as HTMLElement).queryByText("قسم اليوم")).toBeNull();
     expect(
       within(banner as HTMLElement).getByRole("link", {
         name: /^تسوّق القسم: منظفات المطبخ/,

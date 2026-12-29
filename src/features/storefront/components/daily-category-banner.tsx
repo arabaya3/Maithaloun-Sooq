@@ -3,7 +3,6 @@
 import {
   ChevronLeft,
   LayoutGrid,
-  Leaf,
 } from "lucide-react";
 import Image from "next/image";
 import {
@@ -31,32 +30,6 @@ export const DAILY_GROUP_INTERVAL_MS = 8_000;
 
 /** The next group's photos start loading this long before it appears. */
 export const DAILY_GROUP_PREFETCH_MS = 5_000;
-
-const LEAF = "M0 0 C10 -14 28 -17 40 -5 C28 7 11 8 0 0 Z";
-
-/** A leafy sprig, drawn in currentColor. Decoration only. */
-function Sprig({ className }: { className: string }) {
-  const leaves: [number, number, number][] = [
-    [6, 6, -20],
-    [18, 20, 35],
-    [26, 34, -35],
-    [38, 48, 30],
-    [46, 64, -30],
-  ];
-  return (
-    <svg className={className} viewBox="0 0 90 100" aria-hidden="true" focusable="false">
-      <path d="M2 2 C24 30 40 60 58 96" fill="none" stroke="currentColor" strokeWidth="2" />
-      {leaves.map(([x, y, rotate]) => (
-        <path
-          key={`${x}-${y}`}
-          d={LEAF}
-          fill="currentColor"
-          transform={`translate(${x} ${y}) rotate(${rotate})`}
-        />
-      ))}
-    </svg>
-  );
-}
 
 function useReducedMotion() {
   // Still until the browser says otherwise: the server render never starts anything moving.
@@ -162,7 +135,6 @@ export function DailyCategoryBanner({
         aria-labelledby="daily-category-title"
       >
         <div className="daily-category-body">
-          <p className="daily-category-eyebrow">MAYTHA MARKET</p>
           <h2 id="daily-category-title">{m.store.dailyFallbackTitle}</h2>
           <Link href="/categories" className="daily-category-cta">
             {m.store.dailyFallbackCta}
@@ -189,21 +161,13 @@ export function DailyCategoryBanner({
       aria-roledescription={multiple ? "carousel" : undefined}
     >
       <div className="daily-category-body daily-scene-panel">
-        <Sprig className="daily-scene-sprig daily-scene-sprig--top" />
-        <Sprig className="daily-scene-sprig daily-scene-sprig--bottom" />
-        <p className="daily-category-eyebrow">
-          <Leaf aria-hidden="true" />
-          {m.store.todayCategory}
-        </p>
         <h2 id="daily-category-title">{name}</h2>
         <p className="daily-category-text">
           {description || m.store.dailyDiscover(name)}
+          {productCount > 0
+            ? ` · ${m.store.categoryProductCount(productCount)}`
+            : null}
         </p>
-        {productCount > 0 ? (
-          <p className="daily-category-count">
-            {m.store.categoryProductCount(productCount)}
-          </p>
-        ) : null}
         <Link
           href={href}
           className="daily-category-cta"
@@ -221,8 +185,6 @@ export function DailyCategoryBanner({
           role="group"
           aria-live={rotation.autoplay ? "off" : "polite"}
         >
-          <Sprig className="daily-scene-plant" />
-          <span className="daily-scene-pedestal" aria-hidden="true" />
           {groups.map((group, index) => {
             const active = index === rotation.active;
             if (!active && !rotation.mounted.has(index)) return null;

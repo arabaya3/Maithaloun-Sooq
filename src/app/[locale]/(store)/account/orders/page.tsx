@@ -38,7 +38,6 @@ export default async function AccountOrdersPage() {
       <SiteHeader />
       <main className="page-shell account-page">
         <div className="account-heading">
-          <span className="eyebrow">{m.account.title}</span>
           <h1>{m.account.myOrders}</h1>
         </div>
         <OrderHistory orders={orders} claimableCount={claimableCount} />

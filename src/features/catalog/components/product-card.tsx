@@ -28,7 +28,6 @@ import { Link } from "@/i18n/link";
 
 export function ProductCard({
   product,
-  isNew = false,
 }: {
   product: Product;
   /** Set by the list from the real creation date; the card never guesses it. */
@@ -77,9 +76,6 @@ export function ProductCard({
           product={product}
           sizes="(min-width: 64rem) 252px, (min-width: 48rem) 30vw, 50vw"
         />
-        {isNew ? (
-          <span className="product-badge-new">{m.catalog.newBadge}</span>
-        ) : null}
         <button
           type="button"
           className="icon-button favorite-button"
