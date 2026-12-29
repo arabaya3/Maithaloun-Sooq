@@ -116,14 +116,24 @@ export function useVoiceRecorder(
   const start = useCallback(async () => {
     const Recognition = getRecognitionConstructor();
     if (Recognition) {
-      if (sessionRef.current) return;
+      // A tap is never swallowed: drop any leftover session and start fresh.
+      sessionRef.current?.abort();
+      sessionRef.current = null;
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+      timerRef.current = null;
       dispatch({ type: "start" });
       dispatch({ type: "granted", at: Date.now() });
-      const session = startRecognition(Recognition, documentLocale(), {
+      let session: RecognitionSession | null = null;
+      const settle = () => {
+        if (sessionRef.current === session) sessionRef.current = null;
+        if (timerRef.current) window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      };
+      // start() runs synchronously inside the tap (iOS Safari requires it).
+      session = startRecognition(Recognition, documentLocale(), {
         onInterim: (text) => onInterimRef.current?.(text),
         onFinal: (text) => {
-          sessionRef.current = null;
-          if (timerRef.current) window.clearTimeout(timerRef.current);
+          settle();
           dispatch({ type: "stop" });
           if (!text) {
             dispatch({
@@ -137,15 +147,17 @@ export function useVoiceRecorder(
           dispatch({ type: "reset" });
         },
         onError: (failure, heard) => {
-          sessionRef.current = null;
-          if (timerRef.current) window.clearTimeout(timerRef.current);
+          settle();
           if (heard) onTranscriptRef.current(heard);
           dispatch({ type: "failed", message: recognitionMessages[failure] });
         },
       });
+      // The session may already have ended synchronously (start() threw).
+      if (session.done) return;
       sessionRef.current = session;
+      const active = session;
       timerRef.current = window.setTimeout(
-        () => session.stop(),
+        () => active.stop(),
         MAX_RECORDING_MS,
       );
       return;

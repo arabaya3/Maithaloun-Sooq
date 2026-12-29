@@ -85,7 +85,12 @@ export interface RecognitionSession {
   stop: () => void;
   /** Stop listening and drop everything. */
   abort: () => void;
+  /** True once the session has ended (delivered, failed or aborted). */
+  readonly done: boolean;
 }
+
+/** How long to wait for `end` after stop() before forcing the session to end. */
+export const STOP_WATCHDOG_MS = 2_500;
 
 /**
  * Starts one recognition session. Stops by itself on silence
@@ -104,11 +109,21 @@ export function startRecognition(
   let done = false;
   let failure: RecognitionFailure | null = null;
   let retrying = false;
+  let watchdog: ReturnType<typeof setTimeout> | null = null;
 
   const finish = () => {
     if (done) return;
     done = true;
+    if (watchdog) clearTimeout(watchdog);
+    watchdog = null;
+    // Detach the old recognizer so a late event can never reach a new session.
+    const old = current;
     current = null;
+    if (old) {
+      old.onresult = null;
+      old.onerror = null;
+      old.onend = null;
+    }
     if (failure && !(failure === "no-speech" && heard)) {
       handlers.onError(failure, heard);
     } else {
@@ -172,22 +187,47 @@ export function startRecognition(
   return {
     stop: () => {
       if (done) return;
+      const recognition = current;
       try {
-        current?.stop();
+        recognition?.stop();
       } catch {
         finish();
+        return;
+      }
+      // Some mobile browsers never fire `end` after stop(); never stay stuck.
+      if (!done && !watchdog) {
+        watchdog = setTimeout(() => {
+          watchdog = null;
+          if (done) return;
+          try {
+            recognition?.abort();
+          } catch {
+            // Nothing to release.
+          }
+          finish();
+        }, STOP_WATCHDOG_MS);
       }
     },
     abort: () => {
       if (done) return;
       done = true;
+      if (watchdog) clearTimeout(watchdog);
+      watchdog = null;
       const recognition = current;
       current = null;
+      if (recognition) {
+        recognition.onresult = null;
+        recognition.onerror = null;
+        recognition.onend = null;
+      }
       try {
         recognition?.abort();
       } catch {
         // Nothing to release.
       }
+    },
+    get done() {
+      return done;
     },
   };
 }
