@@ -478,11 +478,24 @@ export function AssistantPanel({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  // Text typed before dictation started; live words are shown after it.
+  const dictationBaseRef = useRef<string | null>(null);
+  const showInterim = useCallback((transcript: string) => {
+    setInput((current) => {
+      if (dictationBaseRef.current === null) dictationBaseRef.current = current;
+      const base = dictationBaseRef.current;
+      return base ? `${base} ${transcript}` : transcript;
+    });
+  }, []);
   const appendTranscript = useCallback((transcript: string) => {
-    setInput((current) => (current ? `${current} ${transcript}` : transcript));
+    setInput((current) => {
+      const base = dictationBaseRef.current ?? current;
+      return base ? `${base} ${transcript}` : transcript;
+    });
+    dictationBaseRef.current = null;
     inputRef.current?.focus();
   }, []);
-  const voice = useVoiceRecorder(appendTranscript);
+  const voice = useVoiceRecorder(appendTranscript, showInterim);
 
   const {
     messages,

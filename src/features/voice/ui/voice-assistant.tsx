@@ -30,24 +30,16 @@ import {
 } from "@/features/voice/application/voice-actions";
 import type { VoiceOutcome } from "@/features/voice/application/voice-service";
 import type { VoiceTranscriptSource } from "@/features/voice/domain/voice-constants";
+import {
+  documentLocale,
+  getRecognitionConstructor,
+  recognitionMessages,
+  startRecognition,
+  type RecognitionConstructor,
+  type RecognitionSession,
+} from "@/features/assistant/ui/speech-recognition";
 
 type Phase = "idle" | "listening" | "processing";
-
-interface RecognitionLike {
-  lang: string;
-  interimResults: boolean;
-  continuous: boolean;
-  onresult:
-    | ((event: {
-        results: ArrayLike<ArrayLike<{ transcript: string }>>;
-      }) => void)
-    | null;
-  onerror: (() => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-  abort: () => void;
-}
 
 const MAX_RECORDING_MS = 30_000;
 
@@ -62,12 +54,6 @@ const statusText: Record<Phase, string> = {
   listening: "أستمع الآن… اضغطي للإيقاف عند الانتهاء.",
   processing: "جارٍ فهم العملية…",
 };
-
-function recognitionConstructor(): (new () => RecognitionLike) | null {
-  const scope = window as unknown as Record<string, unknown>;
-  return (scope.SpeechRecognition ?? scope.webkitSpeechRecognition ?? null) as
-    (new () => RecognitionLike) | null;
-}
 
 export function VoiceAssistant({
   saleVariants,
@@ -86,11 +72,11 @@ export function VoiceAssistant({
   const [notice, setNotice] = useState<string | null>(null);
   const [clarifyText, setClarifyText] = useState("");
   const [busy, setBusy] = useState(false);
-  const recognitionRef = useRef<RecognitionLike | null>(null);
+  const recognitionRef = useRef<RecognitionSession | null>(null);
+  const sourceRef = useRef<VoiceTranscriptSource>("typed");
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<number | null>(null);
-  const heardRef = useRef("");
 
   const releaseMicrophone = useCallback(() => {
     if (timerRef.current) window.clearTimeout(timerRef.current);
@@ -131,30 +117,31 @@ export function VoiceAssistant({
     setPhase("idle");
   }
 
-  function startBrowserRecognition(Recognition: new () => RecognitionLike) {
-    const recognition = new Recognition();
-    recognition.lang = "ar";
-    recognition.interimResults = true;
-    recognition.continuous = false;
-    heardRef.current = "";
-    recognition.onresult = (event) => {
-      heardRef.current = Array.from(event.results)
-        .map((result) => result[0]?.transcript ?? "")
-        .join(" ");
-      setTranscript(heardRef.current);
-    };
-    recognition.onerror = () => {
+  function startBrowserRecognition(Recognition: RecognitionConstructor) {
+    const settle = (text: string) => {
       recognitionRef.current = null;
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+      timerRef.current = null;
       setPhase("idle");
-      setNotice("تعذّر الاستماع. اكتبي العملية في الخانة.");
+      if (text) {
+        // The owner reviews and fixes the words before sending.
+        setTranscript(text);
+        sourceRef.current = "browser";
+      }
     };
-    recognition.onend = () => {
-      if (recognitionRef.current !== recognition) return;
-      recognitionRef.current = null;
-      void submit(heardRef.current, "browser");
-    };
-    recognitionRef.current = recognition;
-    recognition.start();
+    const session = startRecognition(Recognition, documentLocale(), {
+      onInterim: (text) => setTranscript(text),
+      onFinal: (text) => {
+        settle(text);
+        if (!text) setNotice(recognitionMessages["no-speech"]);
+      },
+      onError: (failure, heard) => {
+        settle(heard);
+        setNotice(recognitionMessages[failure]);
+      },
+    });
+    recognitionRef.current = session;
+    timerRef.current = window.setTimeout(() => session.stop(), MAX_RECORDING_MS);
     setPhase("listening");
   }
 
@@ -219,7 +206,8 @@ export function VoiceAssistant({
     setOutcome(null);
     setTranscript("");
     try {
-      const Recognition = recognitionConstructor();
+      sourceRef.current = "typed";
+      const Recognition = getRecognitionConstructor();
       if (Recognition) startBrowserRecognition(Recognition);
       else if (navigator.mediaDevices && "MediaRecorder" in window) {
         await startRecording();
@@ -352,7 +340,7 @@ export function VoiceAssistant({
           onSubmit={(event) => {
             event.preventDefault();
             setOutcome(null);
-            void submit(transcript, "typed");
+            void submit(transcript, sourceRef.current);
           }}
         >
           <label>
