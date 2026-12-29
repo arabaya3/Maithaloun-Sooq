@@ -8,15 +8,33 @@ import {
   voiceMessages,
   voiceReducer,
 } from "../domain/voice-state";
+import {
+  documentLocale,
+  getRecognitionConstructor,
+  recognitionMessages,
+  startRecognition,
+  type RecognitionSession,
+} from "./speech-recognition";
 
 const MAX_UPLOAD_BYTES = 4_000_000;
 
-export function useVoiceRecorder(onTranscript: (transcript: string) => void) {
+/**
+ * Voice input for the assistant composer. Prefers in-browser speech
+ * recognition (live interim text); falls back to recording and server
+ * transcription when the browser has no Web Speech support.
+ */
+export function useVoiceRecorder(
+  onTranscript: (transcript: string) => void,
+  onInterim?: (transcript: string) => void,
+) {
   const [state, dispatch] = useReducer(voiceReducer, { name: "idle" });
   const onTranscriptRef = useRef(onTranscript);
+  const onInterimRef = useRef(onInterim);
   useEffect(() => {
     onTranscriptRef.current = onTranscript;
-  }, [onTranscript]);
+    onInterimRef.current = onInterim;
+  }, [onTranscript, onInterim]);
+  const sessionRef = useRef<RecognitionSession | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -82,6 +100,11 @@ export function useVoiceRecorder(onTranscript: (transcript: string) => void) {
   }, []);
 
   const stop = useCallback(() => {
+    if (sessionRef.current) {
+      dispatch({ type: "stop" });
+      sessionRef.current.stop();
+      return;
+    }
     const recorder = recorderRef.current;
     if (recorder?.state === "recording") {
       dispatch({ type: "stop" });
@@ -91,6 +114,42 @@ export function useVoiceRecorder(onTranscript: (transcript: string) => void) {
 
   // Permission is requested only here, after the person taps the microphone.
   const start = useCallback(async () => {
+    const Recognition = getRecognitionConstructor();
+    if (Recognition) {
+      if (sessionRef.current) return;
+      dispatch({ type: "start" });
+      dispatch({ type: "granted", at: Date.now() });
+      const session = startRecognition(Recognition, documentLocale(), {
+        onInterim: (text) => onInterimRef.current?.(text),
+        onFinal: (text) => {
+          sessionRef.current = null;
+          if (timerRef.current) window.clearTimeout(timerRef.current);
+          dispatch({ type: "stop" });
+          if (!text) {
+            dispatch({
+              type: "failed",
+              message: recognitionMessages["no-speech"],
+            });
+            return;
+          }
+          dispatch({ type: "transcribed", transcript: text });
+          onTranscriptRef.current(text);
+          dispatch({ type: "reset" });
+        },
+        onError: (failure, heard) => {
+          sessionRef.current = null;
+          if (timerRef.current) window.clearTimeout(timerRef.current);
+          if (heard) onTranscriptRef.current(heard);
+          dispatch({ type: "failed", message: recognitionMessages[failure] });
+        },
+      });
+      sessionRef.current = session;
+      timerRef.current = window.setTimeout(
+        () => session.stop(),
+        MAX_RECORDING_MS,
+      );
+      return;
+    }
     if (
       typeof window === "undefined" ||
       !navigator.mediaDevices?.getUserMedia ||
@@ -127,6 +186,8 @@ export function useVoiceRecorder(onTranscript: (transcript: string) => void) {
   }, [release, stop, transcribe]);
 
   const cancel = useCallback(() => {
+    sessionRef.current?.abort();
+    sessionRef.current = null;
     discardRef.current = true;
     abortRef.current?.abort();
     if (recorderRef.current?.state === "recording") recorderRef.current.stop();
@@ -144,6 +205,8 @@ export function useVoiceRecorder(onTranscript: (transcript: string) => void) {
     document.addEventListener("visibilitychange", onHidden);
     return () => {
       document.removeEventListener("visibilitychange", onHidden);
+      sessionRef.current?.abort();
+      sessionRef.current = null;
       discardRef.current = true;
       abortRef.current?.abort();
       if (recorderRef.current?.state === "recording")
