@@ -1,5 +1,6 @@
 import "server-only";
 
+import { scheduleAccountingSync } from "@/features/accounting/application/accounting-sync";
 import type { AdminActor } from "@/features/admin/domain/admin-actor";
 import { getServerEnv } from "@/server/env/env";
 
@@ -23,5 +24,6 @@ export async function authorizeAdminApi(
   ) {
     return null;
   }
+  scheduleAccountingSync();
   return actor;
 }

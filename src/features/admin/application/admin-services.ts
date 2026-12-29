@@ -1,6 +1,8 @@
 import "server-only";
 import { ProductOptionsService } from "./product-options-service";
 
+import { AccountingService } from "@/features/accounting/application/accounting-service";
+
 import { ReminderService } from "@/features/reminders/application/reminder-service";
 import { ScheduledJobs } from "@/features/reminders/application/scheduled-jobs";
 import { SummaryService } from "@/features/reminders/application/summary-service";
@@ -44,6 +46,7 @@ import { ExtractionService } from "@/features/purchasing/application/extraction-
 import { PurchaseService } from "@/features/purchasing/application/purchase-service";
 import { SupplierService } from "@/features/purchasing/application/supplier-service";
 
+export const accountingService = new AccountingService(db);
 export const adminOrderService = new AdminOrderService(db);
 export const adminCatalogService = new AdminCatalogService(db);
 export const adminDeliveryService = new AdminDeliveryService(db);

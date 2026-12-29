@@ -77,6 +77,10 @@ export async function createOperatorActor(): Promise<AdminActor> {
 }
 
 export const OPERATIONS_TABLES = [
+  "journal_lines",
+  "journal_entries",
+  "accounting_period_events",
+  "accounting_settings",
   "admin_assistant_confirmations",
   "admin_assistant_tool_runs",
   "admin_assistant_messages",

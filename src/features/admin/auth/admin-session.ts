@@ -3,6 +3,7 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { scheduleAccountingSync } from "@/features/accounting/application/accounting-sync";
 import type { AdminActor } from "@/features/admin/domain/admin-actor";
 import { getServerEnv } from "@/server/env/env";
 
@@ -68,7 +69,9 @@ export async function requireTrustedAdminMutation(): Promise<AdminActor> {
   ) {
     redirect("/admin/login");
   }
-  return requireAdminSession();
+  const actor = await requireAdminSession();
+  scheduleAccountingSync();
+  return actor;
 }
 
 export function getLoginRedirectTarget(nextValue: string | null): string {

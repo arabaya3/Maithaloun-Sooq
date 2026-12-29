@@ -20,6 +20,10 @@ export const permissions = [
   "reminders.manage",
   "reports.view",
   "settings.manage",
+  // Accounting: the books, expenses and year-end close are the owner's alone.
+  "accounting.view",
+  "accounting.record",
+  "accounting.close",
   // Facebook: everyone on the team can see and prepare posts; only the owner approves and connects the Page.
   "social.view",
   "social.prepare",

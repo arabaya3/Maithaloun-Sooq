@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bell,
+  Calculator,
   Boxes,
   Camera,
   Images,
@@ -201,6 +202,13 @@ const groups: NavGroup[] = [
         label: "التقارير",
         match: "prefix",
         Icon: ChartNoAxesColumn,
+        ownerOnly: true,
+      },
+      {
+        href: "/admin/accounting",
+        label: "المحاسبة",
+        match: "prefix",
+        Icon: Calculator,
         ownerOnly: true,
       },
       {
