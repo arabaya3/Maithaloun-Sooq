@@ -801,9 +801,11 @@ export class ExtractionService {
           })
           .where(eq(schema.extractionJobLines.id, line.id));
 
-        // A manual choice teaches the matcher this supplier's wording for next time.
+        // A manual choice, or an accepted fuzzy guess, teaches the matcher this
+        // supplier's wording so the same line matches exactly next time.
         const alias = normalizeArabicText(values.name);
-        if (variantChanged && finalVariantId && invoice && alias.length >= 2) {
+        const learned = variantChanged || line.matchMethod === "fuzzy";
+        if (learned && finalVariantId && invoice && alias.length >= 2) {
           await transaction
             .insert(schema.supplierProductAliases)
             .values({

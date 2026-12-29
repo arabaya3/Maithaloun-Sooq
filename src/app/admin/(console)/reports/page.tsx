@@ -94,7 +94,7 @@ export default async function ReportsPage({
     reportPresets.find((item) => item === params.preset) ?? "week";
   const period = resolvePeriod(preset, todayInStoreZone(), params);
   const report = await reportService.getReport(actor, period);
-  const { metrics } = report;
+  const { metrics, stockCount } = report;
   const maxSales = Math.max(
     1,
     ...report.profitSeries.map((point) => point.netSalesAgorot),
@@ -248,6 +248,55 @@ export default async function ReportsPage({
           </Figure>
           <Figure label="رسوم التوصيل المحصَّلة">
             <Money agorot={report.deliveryFeesAgorot} />
+          </Figure>
+        </dl>
+      </section>
+
+      <section className="admin-panel" aria-labelledby="stock-count-title">
+        <h2 id="stock-count-title">ملخص الجرد</h2>
+        <dl className="admin-figures">
+          <Figure
+            label="أصناف متوفرة"
+            note={`من ${stockCount.trackedItems} متتبَّع`}
+          >
+            <bdi dir="ltr">{stockCount.inStockItems}</bdi>
+          </Figure>
+          <Figure label="القطع في المخزون">
+            <Quantity milli={stockCount.unitsOnHandMilli} />
+          </Figure>
+          <Figure
+            label="قيمة المخزون بالتكلفة"
+            note={
+              stockCount.uncostedItems
+                ? `${stockCount.uncostedItems} صنف بلا تكلفة مسجّلة`
+                : undefined
+            }
+          >
+            <Money agorot={stockCount.costValueAgorot} />
+          </Figure>
+          <Figure label="قيمته بسعر البيع الحالي">
+            <Money agorot={stockCount.retailValueAgorot} />
+          </Figure>
+          <Figure label="نفد / قارب على النفاد">
+            <bdi dir="ltr">
+              {stockCount.outItems} / {stockCount.lowItems}
+            </bdi>
+          </Figure>
+          <Figure
+            label="تصحيحات الجرد في الفترة"
+            note={`${stockCount.corrections.count} تصحيح`}
+          >
+            زيادة <Quantity milli={stockCount.corrections.foundMilli} /> (
+            <Money agorot={stockCount.corrections.foundValueAgorot} />) · نقص{" "}
+            <Quantity milli={stockCount.corrections.missingMilli} /> (
+            <Money agorot={stockCount.corrections.missingValueAgorot} />)
+          </Figure>
+          <Figure
+            label="تالف ومنتهي الصلاحية"
+            note={`${stockCount.writeOffs.count} حركة`}
+          >
+            <Quantity milli={stockCount.writeOffs.quantityMilli} /> ·{" "}
+            <Money agorot={stockCount.writeOffs.valueAgorot} />
           </Figure>
         </dl>
       </section>

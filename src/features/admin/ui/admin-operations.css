@@ -536,6 +536,15 @@
   font-weight: 600;
 }
 
+.admin-field-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--admin-success);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
 .admin-form [aria-invalid="true"] {
   border-color: var(--admin-danger);
 }

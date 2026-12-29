@@ -14,7 +14,7 @@ function extraction(
     invoiceNumber: "F-2041",
     invoiceDate: "2026-09-28",
     currency: "₪",
-    printedTotal: "170.00",
+    printedTotal: "102.00",
     discount: null,
     tax: null,
     paidAmount: null,
@@ -73,7 +73,7 @@ describe("invoice normalisation", () => {
       supplierName: "مورد النظافة",
       reference: "F-2041",
       invoiceDate: "2026-09-28",
-      printedTotalAgorot: 17_000,
+      printedTotalAgorot: 10_200,
       paymentStatus: "unpaid",
       confidence: 90,
       warnings: [],
@@ -150,5 +150,33 @@ describe("invoice normalisation", () => {
     );
     expect(invoice.warnings).toHaveLength(2);
     expect(invoice.warnings[0]).toContain("USD");
+  });
+});
+
+describe("invoice total check", () => {
+  const line = extraction().lines[0]!;
+  it("warns when printed line totals do not add up to the printed total", () => {
+    const warnings = normalizeInvoiceExtraction(
+      extraction({ printedTotal: "170.00" }),
+    ).warnings;
+    expect(warnings.some((warning) => warning.includes("لا يساوي"))).toBe(true);
+  });
+
+  it("accepts totals that add up, with tax added on top or included", () => {
+    const lines = [line, { ...line, lineTotal: "68.00" }];
+    expect(
+      normalizeInvoiceExtraction(extraction({ lines, printedTotal: "170.00" }))
+        .warnings,
+    ).toEqual([]);
+    expect(
+      normalizeInvoiceExtraction(
+        extraction({ lines, tax: "28.90", printedTotal: "198.90" }),
+      ).warnings,
+    ).toEqual([]);
+    expect(
+      normalizeInvoiceExtraction(
+        extraction({ lines, discount: "10", printedTotal: "160" }),
+      ).warnings,
+    ).toEqual([]);
   });
 });

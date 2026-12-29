@@ -26,6 +26,8 @@ export interface PurchaseLineDraft {
   sourceText?: string;
   sourceLineNo?: number;
   confidence?: number | null;
+  // The line total printed on the source invoice, used to flag reading mistakes.
+  printedLineTotalAgorot?: number | null;
   suggestions?: Array<{ variantId: string; label: string; score: number }>;
 }
 
@@ -258,6 +260,7 @@ export interface ExtractionDraftSource {
       unit: StockUnit;
       quantityMilli: number | null;
       unitCostAgorot: number | null;
+      totalAgorot?: number | null;
       extractionConfidence?: number;
     };
   }>;
@@ -295,6 +298,7 @@ export function draftFromExtraction(
           .join(" "),
         sourceLineNo: line.lineNo,
         confidence: line.values.extractionConfidence ?? line.confidence,
+        printedLineTotalAgorot: line.values.totalAgorot ?? null,
         suggestions:
           line.status === "matched" ? [] : [...line.candidates].slice(0, 4),
       })),

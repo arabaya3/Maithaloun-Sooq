@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CheckCircle2, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
 
 import { Money } from "@/features/admin/ui/kit";
@@ -37,6 +37,10 @@ import {
   type PurchaseLineDraft,
   type PurchasePayload,
 } from "@/features/purchasing/domain/purchase-draft";
+import {
+  lineTotalDifference,
+  printedTotalDifference,
+} from "@/features/purchasing/domain/purchase-calculation";
 import { lineTotalAgorot } from "@/shared/lib/money-math";
 import { useUnsavedChanges } from "@/shared/ui/use-unsaved-changes";
 
@@ -59,6 +63,62 @@ const paymentChoices: { id: PaymentChoice; label: string }[] = [
   { id: "unpaid", label: "غير مدفوعة" },
   { id: "partial", label: "مدفوعة جزئياً" },
 ];
+
+function LineTotalCheck({ line }: { line: PurchaseLineDraft }) {
+  const difference = lineTotalDifference(
+    parseQuantityToMilli(line.quantity),
+    parseMoney(line.unitCost),
+    parseMoney(line.lineDiscount) ?? 0,
+    line.printedLineTotalAgorot,
+  );
+  if (!difference || line.printedLineTotalAgorot == null) return null;
+  return (
+    <p className="admin-form-warning" role="status">
+      <AlertTriangle size={16} aria-hidden="true" />
+      <span>
+        الكمية × السعر لا تساوي مجموع السطر في الفاتورة (
+        <Money agorot={line.printedLineTotalAgorot} />
+        ). راجعي الكمية أو السعر.
+      </span>
+    </p>
+  );
+}
+
+function PrintedTotalCheck({
+  linesTotal,
+  discount,
+  tax,
+  printedTotal,
+}: {
+  linesTotal: number;
+  discount: string;
+  tax: string;
+  printedTotal: string;
+}) {
+  if (!printedTotal.trim()) return null;
+  const printed = parseMoney(printedTotal);
+  if (printed === null) return null;
+  const calculated =
+    linesTotal - (parseMoney(discount) ?? 0) + (parseMoney(tax) ?? 0);
+  const difference = printedTotalDifference(calculated, printed);
+  if (difference === null) return null;
+  if (difference === 0) {
+    return (
+      <small className="admin-field-ok">
+        <CheckCircle2 size={14} aria-hidden="true" /> يطابق مجموع الأسطر.
+      </small>
+    );
+  }
+  return (
+    <span className="admin-form-warning" role="status">
+      <AlertTriangle size={16} aria-hidden="true" />
+      <span>
+        المحسوب <Money agorot={calculated} /> {difference > 0 ? "أكثر" : "أقل"}{" "}
+        من المطبوع بمقدار <Money agorot={Math.abs(difference)} />.
+      </span>
+    </span>
+  );
+}
 
 export function PurchaseForm({
   variants,
@@ -415,6 +475,11 @@ export function PurchaseForm({
               </div>
               {line.sourceText ? (
                 <p className="admin-muted">
+                  {line.variantId
+                    ? "منتج موجود · "
+                    : line.suggestions?.length
+                      ? "قد يكون أحد هذه · "
+                      : "منتج جديد؟ · "}
                   كما ورد في المصدر: <bdi>{line.sourceText}</bdi>
                   {typeof line.confidence === "number" ? (
                     <>
@@ -505,6 +570,7 @@ export function PurchaseForm({
                   />
                 </label>
               </div>
+              <LineTotalCheck line={line} />
               <details className="admin-disclosure">
                 <summary>الوحدة والكرتونة والخصم</summary>
                 <div className="admin-field-grid">
@@ -650,6 +716,12 @@ export function PurchaseForm({
               <FieldError
                 id="error-printedTotal"
                 message={errors.printedTotal}
+              />
+              <PrintedTotalCheck
+                linesTotal={runningTotal}
+                discount={draft.discount}
+                tax={draft.tax}
+                printedTotal={draft.printedTotal}
               />
             </label>
           </div>
