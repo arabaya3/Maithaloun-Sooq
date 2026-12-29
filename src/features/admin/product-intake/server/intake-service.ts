@@ -216,7 +216,7 @@ export class ProductIntakeService {
       return this.save(itemId, {
         status: "failed",
         error:
-          "تعذّرت قراءة الصور. استخدمي JPG أو PNG أو WebP بحجم أقل من 12MB.",
+          "تعذّرت قراءة الصور. استخدم JPG أو PNG أو WebP بحجم أقل من 12MB.",
       });
 
     let suggestions: IntakeSuggestions = {};
@@ -224,7 +224,7 @@ export class ProductIntakeService {
     try {
       suggestions = await this.read(forReading);
     } catch {
-      error = "تعذّرت قراءة العبوة تلقائياً. اكتبي البيانات بنفسك.";
+      error = "تعذّرت قراءة العبوة تلقائياً. اكتب البيانات بنفسك.";
     }
     const values: IntakeValues = Object.fromEntries(
       Object.entries(suggestions)
@@ -297,8 +297,10 @@ export class ProductIntakeService {
     const barcode = pick(raw.barcode, true);
     const suggestions: IntakeSuggestions = {
       nameAr: pick(raw.nameAr),
+      nameEn: pick(raw.latinName),
       brand: pick(raw.brand),
       size: pick(raw.size),
+      color: pick(raw.color),
       scent: pick(raw.fragrance),
       categoryId: pick(raw.categoryCode),
       description: pick(raw.description),
@@ -401,6 +403,7 @@ export class ProductIntakeService {
         barcode: values.barcode,
         brand: values.brand,
         nameAr: values.nameAr,
+        nameEn: values.nameEn,
         size: values.size,
         packCount: parsePackCount(values.packCount),
       },
@@ -533,7 +536,7 @@ export class ProductIntakeService {
       } catch {
         results.push({
           itemId: item.id,
-          outcome: { ok: false, problems: ["تعذّر النشر. حاولي مرة أخرى."] },
+          outcome: { ok: false, problems: ["تعذّر النشر. حاول مرة أخرى."] },
         });
       }
     }
@@ -567,6 +570,7 @@ export class ProductIntakeService {
         const description = [
           values.description,
           values.scent ? `الرائحة: ${values.scent}` : "",
+          values.color ? `اللون: ${values.color}` : "",
         ]
           .filter(Boolean)
           .join("\n");
@@ -575,6 +579,7 @@ export class ProductIntakeService {
           slug: domainId,
           nameAr: values.nameAr!.trim(),
           latinName: undefined,
+          nameEn: values.nameEn || undefined,
           priceAgorot: current.sellPriceAgorot!,
           categoryId: values.categoryId as never,
           description: description || undefined,

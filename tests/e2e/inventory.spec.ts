@@ -61,7 +61,7 @@ test("owner records a manual purchase and sees stock on the phone", async ({
   await addButton.click();
   const addSheet = page.getByRole("dialog", { name: "ماذا تريدين أن تضيفي؟" });
   await expect(
-    addSheet.getByRole("link", { name: /تصوير منتج/ }),
+    addSheet.getByRole("link", { name: /تصوير فاتورة شراء/ }),
   ).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/add-task-sheet-390.png` });
   await page.keyboard.press("Escape");

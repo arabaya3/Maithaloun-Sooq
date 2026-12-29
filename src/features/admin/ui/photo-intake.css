@@ -125,28 +125,50 @@
   border-color: var(--admin-warning-border);
   background: var(--admin-warning-bg);
 }
+/* Plain coloured words, not pills: «راجع», «منشور», «مسودة». */
 .pi-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-inline-start: 6px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.75rem;
+  margin-inline-start: 8px;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: var(--admin-warning);
-  background: var(--admin-warning-bg);
-  border: 1px solid var(--admin-warning-border);
 }
 .pi-badge[data-tone="info"] {
   color: var(--admin-info);
-  background: var(--admin-info-bg);
-  border-color: var(--admin-info-border);
 }
 .pi-badge[data-tone="ok"] {
   color: var(--admin-success);
-  background: var(--admin-success-bg);
-  border-color: var(--admin-success-border);
+}
+/* The value read from the photo, one tap to bring it back after an edit. */
+.pi-suggestion {
+  justify-self: start;
+  min-block-size: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--admin-info);
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.pi-suggested {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-sm);
+}
+.pi-suggested p {
+  margin: 0;
+}
+.pi-suggested .admin-btn {
+  justify-self: start;
 }
 .pi-evidence {
   display: grid;

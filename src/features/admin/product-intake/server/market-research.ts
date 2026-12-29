@@ -24,6 +24,8 @@ export interface MarketTarget {
   barcode?: string;
   brand?: string;
   nameAr?: string;
+  /** The English or Latin name on the pack; a hint for the search, not part of the query. */
+  nameEn?: string;
   size?: string;
   packCount?: number;
 }
@@ -48,6 +50,8 @@ export type ScopeSearcher = (input: {
   query: string;
   kind: "barcode" | "name";
   scope: MarketScope;
+  /** Another name the same product is sold under, such as the English name on the pack. */
+  alsoKnownAs?: string;
 }) => Promise<ScopeFindings>;
 
 export class MarketResearchError extends Error {
@@ -81,7 +85,7 @@ const scopeInstructions: Record<MarketScope, string> = {
     "ابحث في متاجر المنطقة القريبة: الأردن والداخل الفلسطيني. حوّل السعر إلى الشيكل فقط إذا ذكرت الصفحة السعر بالشيكل؛ وإلا تجاهل السعر.",
 };
 
-const SYSTEM = `أنت باحث أسعار لمتجر منظفات في جنين. تبحث في الويب عن سعر بيع المنتج نفسه في المتاجر.
+const SYSTEM = `أنت باحث أسعار لمتجر منظفات ومواد منزلية في ميثلون (قضاء جنين، فلسطين). تبحث في الويب عن سعر بيع المنتج نفسه في المتاجر.
 - أعد فقط أسعاراً رأيتها فعلاً في صفحات نتائج البحث، مع رابط الصفحة نفسها. لا تقدّر ولا تخترع أي سعر.
 - priceIls سعر القطعة أو العبوة بالشيكل كما هو مكتوب، دون رسوم التوصيل. deliveryFeeIls رسوم التوصيل إن ذُكرت وإلا null.
 - sizeText الحجم كما هو مكتوب في الصفحة (مثل 1 لتر أو 750 مل)، packText عدد القطع إن كانت العبوة أكثر من قطعة.
@@ -103,16 +107,47 @@ function lastJsonObject(text: string): unknown {
   }
 }
 
+function userPrompt(input: Parameters<ScopeSearcher>[0]): string {
+  const lines = [
+    scopeInstructions[input.scope],
+    `المنتج (${input.kind === "barcode" ? "باركود" : "اسم"}): ${input.query}`,
+  ];
+  if (input.alsoKnownAs?.trim())
+    lines.push(`يُكتب على العبوة أيضاً: ${input.alsoKnownAs.trim()}`);
+  return lines.join("\n");
+}
+
+function toFindings(text: string, searchedUrls: Set<string>): ScopeFindings {
+  const parsed = reportSchema.safeParse(lastJsonObject(text));
+  const prices = parsed.success ? parsed.data.prices : [];
+  return {
+    searchedUrls: [...searchedUrls].filter(Boolean),
+    observations: prices.map((price) => ({
+      storeName: price.storeName,
+      url: price.url,
+      priceAgorot: Math.round(price.priceIls * 100),
+      sizeText: price.sizeText,
+      packText: price.packText,
+      isOffer: price.isOffer,
+      deliveryFeeAgorot:
+        price.deliveryFeeIls === null
+          ? null
+          : Math.round(price.deliveryFeeIls * 100),
+      pageDate: price.pageDate,
+    })),
+  };
+}
+
 /** Claude with the server-side web search tool; the API key never leaves the server. */
 function claudeSearcher(): ScopeSearcher {
-  return async ({ query, kind, scope }) => {
+  return async (input) => {
     const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
     if (!apiKey) throw new MarketResearchError("not_configured");
     const client = new Anthropic({ apiKey, timeout: 120_000, maxRetries: 1 });
     const messages: Anthropic.MessageParam[] = [
       {
         role: "user",
-        content: `${scopeInstructions[scope]}\nالمنتج (${kind === "barcode" ? "باركود" : "اسم"}): ${query}`,
+        content: userPrompt(input),
       },
     ];
     const searchedUrls = new Set<string>();
@@ -160,24 +195,102 @@ function claudeSearcher(): ScopeSearcher {
       if (message.stop_reason !== "pause_turn") break;
       messages.push({ role: "assistant", content: message.content });
     }
-    const parsed = reportSchema.safeParse(lastJsonObject(text));
-    const prices = parsed.success ? parsed.data.prices : [];
-    return {
-      searchedUrls: [...searchedUrls].filter(Boolean),
-      observations: prices.map((price) => ({
-        storeName: price.storeName,
-        url: price.url,
-        priceAgorot: Math.round(price.priceIls * 100),
-        sizeText: price.sizeText,
-        packText: price.packText,
-        isOffer: price.isOffer,
-        deliveryFeeAgorot:
-          price.deliveryFeeIls === null
-            ? null
-            : Math.round(price.deliveryFeeIls * 100),
-        pageDate: price.pageDate,
-      })),
-    };
+    return toFindings(text, searchedUrls);
+  };
+}
+
+const openAiOutputSchema = z.object({
+  output: z.array(
+    z
+      .object({
+        type: z.string(),
+        action: z
+          .object({
+            sources: z
+              .array(z.object({ url: z.string() }).passthrough())
+              .optional(),
+          })
+          .passthrough()
+          .optional(),
+        content: z
+          .array(
+            z
+              .object({
+                type: z.string(),
+                text: z.string().optional(),
+                annotations: z
+                  .array(
+                    z
+                      .object({ type: z.string(), url: z.string().optional() })
+                      .passthrough(),
+                  )
+                  .optional(),
+              })
+              .passthrough(),
+          )
+          .optional(),
+      })
+      .passthrough(),
+  ),
+});
+
+/**
+ * OpenAI Responses with its hosted web search, used when no Claude key is set. Only pages the search
+ * itself returned or cited count as sources, exactly as with Claude.
+ */
+function openAiSearcher(): ScopeSearcher {
+  return async (input) => {
+    const apiKey = process.env.OPENAI_API_KEY?.trim();
+    if (!apiKey) throw new MarketResearchError("not_configured");
+    let body: unknown;
+    try {
+      const response = await fetch("https://api.openai.com/v1/responses", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: process.env.OPENAI_SEARCH_MODEL ?? "gpt-4.1-mini",
+          instructions: SYSTEM,
+          input: userPrompt(input),
+          tools: [
+            {
+              type: "web_search",
+              user_location: {
+                type: "approximate",
+                country: "PS",
+                city: "Jenin",
+                timezone: "Asia/Hebron",
+              },
+            },
+          ],
+          include: ["web_search_call.action.sources"],
+          max_output_tokens: 4_000,
+        }),
+        signal: AbortSignal.timeout(120_000),
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      body = await response.json();
+    } catch {
+      throw new MarketResearchError("failed");
+    }
+    const parsed = openAiOutputSchema.safeParse(body);
+    if (!parsed.success) throw new MarketResearchError("failed");
+    const searchedUrls = new Set<string>();
+    let text = "";
+    for (const item of parsed.data.output) {
+      for (const source of item.action?.sources ?? [])
+        searchedUrls.add(normalizeUrl(source.url));
+      for (const part of item.content ?? []) {
+        if (part.type !== "output_text") continue;
+        text += part.text ?? "";
+        for (const note of part.annotations ?? [])
+          if (note.type === "url_citation" && note.url)
+            searchedUrls.add(normalizeUrl(note.url));
+      }
+    }
+    return toFindings(text, searchedUrls);
   };
 }
 
@@ -214,12 +327,11 @@ const fakeSearcher: ScopeSearcher = async ({ query, scope }) => {
   };
 };
 
+/** Claude when its key is set, otherwise OpenAI; the test double under AI_FAKE_MODE. */
 export function getScopeSearcher(): ScopeSearcher {
-  return isFakeAiEnabled() ? fakeSearcher : claudeSearcher();
-}
-
-export function isMarketResearchConfigured(): boolean {
-  return isFakeAiEnabled() || Boolean(process.env.ANTHROPIC_API_KEY?.trim());
+  if (isFakeAiEnabled()) return fakeSearcher;
+  if (process.env.ANTHROPIC_API_KEY?.trim()) return claudeSearcher();
+  return openAiSearcher();
 }
 
 /**
@@ -240,15 +352,25 @@ export async function researchMarket(
   const searchedUrls = new Set<string>();
   const observations: MarketObservation[] = [];
   const scopesSearched: MarketScope[] = [];
+  const seenPages = new Set<string>();
   let classified: ClassifiedObservation[] = [];
   let summary = summarizeMarket([]);
   if (query.query.length >= 3) {
     for (const scope of marketScopes) {
-      const findings = await search({ ...query, scope });
+      const findings = await search({
+        ...query,
+        scope,
+        alsoKnownAs: target.nameEn,
+      });
       scopesSearched.push(scope);
       for (const url of findings.searchedUrls) searchedUrls.add(url);
-      for (const item of findings.observations)
+      for (const item of findings.observations) {
+        // A page found again in a wider scope is still one price, not a second one.
+        const key = normalizeUrl(item.url) || item.url;
+        if (seenPages.has(key)) continue;
+        seenPages.add(key);
         observations.push({ ...item, checkedOn, scope });
+      }
       classified = classifyObservations(wanted, observations, {
         today,
         searchedUrls,

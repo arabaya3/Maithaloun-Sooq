@@ -88,8 +88,8 @@ export interface IsolatedPhoto {
 
 /**
  * Cuts the product out, keeps only the main piece, crops to it and centres it on a white square.
- * The product's pixels are copied as they are; the only global change is a light brightness,
- * saturation and sharpness lift.
+ * The product's pixels are copied as they are (only scaled): no colour, brightness or sharpness
+ * change, so printed text and labels stay exactly as photographed.
  */
 export async function isolateProduct(
   png: Buffer,
@@ -163,9 +163,7 @@ export async function isolateProduct(
     },
   })
     .composite([{ input: product, gravity: "centre" }])
-    .modulate({ brightness: 1.02, saturation: 1.04 })
-    .sharpen({ sigma: 0.5 })
-    .webp({ quality: 90 })
+    .webp({ quality: 92 })
     .toBuffer();
   return { webp, quality };
 }
