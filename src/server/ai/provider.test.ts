@@ -68,6 +68,19 @@ describe("transcribeAudio", () => {
   });
 });
 
+describe("toClaudeSchema nullable enums", () => {
+  it("rewrites an enum with a nullable type list as anyOf, which Claude accepts", () => {
+    expect(
+      toClaudeSchema({
+        type: ["string", "null"],
+        enum: ["paid", "unpaid", null],
+      }),
+    ).toEqual({
+      anyOf: [{ type: "string", enum: ["paid", "unpaid"] }, { type: "null" }],
+    });
+  });
+});
+
 describe("toClaudeSchema", () => {
   it("drops numeric and length constraints but keeps property names", () => {
     expect(

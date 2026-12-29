@@ -21,16 +21,20 @@ const UNITS: Array<{
   kind: ParsedSize["kind"];
   factor: number;
 }> = [
-  { pattern: /^(ml|مل|ملل|مللتر|ملليلتر|مليلتر)$/, kind: "volume", factor: 1 },
-  { pattern: /^(l|lt|ltr|لتر|ل|ليتر)$/, kind: "volume", factor: 1_000 },
-  { pattern: /^(g|gr|gm|غ|غم|غرام|جرام|جم)$/, kind: "mass", factor: 1 },
-  { pattern: /^(kg|كغ|كغم|كيلو|كيلوغرام|كجم)$/, kind: "mass", factor: 1_000 },
+  // Hebrew forms come from Israeli shop pages the market search often returns.
+  { pattern: /^(ml|مل|ملل|مللتر|ملليلتر|مليلتر|מל)$/, kind: "volume", factor: 1 },
+  { pattern: /^(l|lt|ltr|لتر|ل|ليتر|ל|ליטר)$/, kind: "volume", factor: 1_000 },
+  { pattern: /^(g|gr|gm|غ|غم|غرام|جرام|جم|ג|גרם)$/, kind: "mass", factor: 1 },
+  { pattern: /^(kg|كغ|كغم|كيلو|كيلوغرام|كجم|קג|קילו)$/, kind: "mass", factor: 1_000 },
 ];
 
 export function parseSize(text: string | null | undefined): ParsedSize | null {
   if (!text) return null;
-  const match = /(\d+(?:\.\d+)?)\s*([a-z\u0600-\u06ff]+)/i.exec(
-    normalizeDigits(text).toLowerCase(),
+  // Hebrew abbreviations carry quote marks («7 ק"ג», «400 מ"ל»), so they are dropped first.
+  const match = /(\d+(?:\.\d+)?)\s*([a-z\u0590-\u05ff\u0600-\u06ff]+)/i.exec(
+    normalizeDigits(text)
+      .replace(/["'\u05f3\u05f4]/g, "")
+      .toLowerCase(),
   );
   if (!match) return null;
   const amount = Number(match[1]);
