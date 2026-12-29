@@ -118,8 +118,14 @@ export function VoiceAssistant({
   }
 
   function startBrowserRecognition(Recognition: RecognitionConstructor) {
+    // Never reuse a leftover session; every tap gets a fresh recognizer.
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = null;
+    let session: RecognitionSession | null = null;
     const settle = (text: string) => {
-      recognitionRef.current = null;
+      if (recognitionRef.current === session) recognitionRef.current = null;
       if (timerRef.current) window.clearTimeout(timerRef.current);
       timerRef.current = null;
       setPhase("idle");
@@ -129,7 +135,7 @@ export function VoiceAssistant({
         sourceRef.current = "browser";
       }
     };
-    const session = startRecognition(Recognition, documentLocale(), {
+    session = startRecognition(Recognition, documentLocale(), {
       onInterim: (text) => setTranscript(text),
       onFinal: (text) => {
         settle(text);
@@ -140,8 +146,11 @@ export function VoiceAssistant({
         setNotice(recognitionMessages[failure]);
       },
     });
+    // Ended synchronously (start() threw): settle() already returned to idle.
+    if (session.done) return;
     recognitionRef.current = session;
-    timerRef.current = window.setTimeout(() => session.stop(), MAX_RECORDING_MS);
+    const active = session;
+    timerRef.current = window.setTimeout(() => active.stop(), MAX_RECORDING_MS);
     setPhase("listening");
   }
 

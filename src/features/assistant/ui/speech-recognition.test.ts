@@ -4,6 +4,7 @@ import {
   getRecognitionConstructor,
   recognitionLanguages,
   startRecognition,
+  STOP_WATCHDOG_MS,
   type RecognitionLike,
 } from "./speech-recognition";
 
@@ -142,5 +143,57 @@ describe("startRecognition", () => {
       startRecognition(Broken, "ar", { onFinal: vi.fn(), onError }),
     ).not.toThrow();
     expect(onError).toHaveBeenCalledWith("failed", "");
+  });
+});
+
+describe("repeated sessions", () => {
+  it("works 5 times in a row with errors and aborts in between, fresh recognizer each time", () => {
+    FakeRecognition.instances = [];
+    const results: string[] = [];
+    const run = (act: (rec: FakeRecognition, s: ReturnType<typeof startRecognition>) => void) => {
+      const onFinal = vi.fn((t: string) => results.push(`ok:${t}`));
+      const onError = vi.fn((f: string) => results.push(`err:${f}`));
+      const session = startRecognition(FakeRecognition, "ar", { onFinal, onError });
+      const rec = FakeRecognition.instances.at(-1)!;
+      expect(rec.started).toBe(true);
+      act(rec, session);
+      expect(session.done).toBe(true);
+      return rec;
+    };
+    const r1 = run((rec, s) => { rec.say("واحد"); s.stop(); });
+    run((rec) => rec.fail("no-speech"));
+    run((rec, s) => { rec.say("ثلاثة"); s.abort(); });
+    run((rec) => rec.fail("network"));
+    run((rec, s) => { rec.say("خمسة"); s.stop(); });
+    expect(FakeRecognition.instances).toHaveLength(5);
+    expect(new Set(FakeRecognition.instances).size).toBe(5);
+    expect(results).toEqual(["ok:واحد", "err:no-speech", "err:network", "ok:خمسة"]);
+    // A late event from an old recognizer never reaches anyone.
+    expect(r1.onend).toBeNull();
+  });
+
+  it("forces the session to end when the browser never fires end after stop", () => {
+    vi.useFakeTimers();
+    class Silent extends FakeRecognition {
+      stop() {}
+      abort() { this.aborted = true; }
+    }
+    const onFinal = vi.fn();
+    const session = startRecognition(Silent, "ar", { onFinal, onError: vi.fn() });
+    (FakeRecognition.instances.at(-1) as Silent).say("مرحبا");
+    session.stop();
+    expect(session.done).toBe(false);
+    vi.advanceTimersByTime(STOP_WATCHDOG_MS);
+    expect(session.done).toBe(true);
+    expect(onFinal).toHaveBeenCalledWith("مرحبا");
+    vi.useRealTimers();
+  });
+
+  it("reports done immediately when start() throws", () => {
+    class Broken extends FakeRecognition {
+      start() { throw new Error("InvalidStateError"); }
+    }
+    const session = startRecognition(Broken, "ar", { onFinal: vi.fn(), onError: vi.fn() });
+    expect(session.done).toBe(true);
   });
 });
