@@ -307,7 +307,10 @@ function ProductDetailPanelView({
         />
       )}
       <div className="product-detail-content">
-        <span className="eyebrow">
+        <h1>
+          <bdi dir="auto">{name}</bdi>
+        </h1>
+        <p className="product-detail-meta">
           {product.brand ? (
             <>
               <bdi dir="auto">{product.brand}</bdi>
@@ -315,10 +318,7 @@ function ProductDetailPanelView({
             </>
           ) : null}
           {categoryLabel}
-        </span>
-        <h1>
-          <bdi dir="auto">{name}</bdi>
-        </h1>
+        </p>
         <div className="detail-price-status">
           <p className="availability-status" data-available={available}>
             {presentation.incomplete

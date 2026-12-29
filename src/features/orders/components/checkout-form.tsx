@@ -207,8 +207,8 @@ export function CheckoutForm({
     <form className="checkout-layout" onSubmit={submitOrder} noValidate>
       <div className="checkout-fields">
         <div>
-          <span className="eyebrow">{m.eyebrow}</span>
           <h1>{m.title}</h1>
+          <p className="checkout-field-help">{m.eyebrow}</p>
           {prefill ? (
             <p className="checkout-field-help">{m.prefilled}</p>
           ) : signInHint ? (

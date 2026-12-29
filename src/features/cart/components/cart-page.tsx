@@ -93,7 +93,6 @@ export function CartPage({
       <section className="cart-lines" aria-labelledby="cart-title">
         <div className="cart-title-row">
           <div>
-            <span className="eyebrow">{m.reviewEyebrow}</span>
             <h1 id="cart-title">{m.title}</h1>
           </div>
           <button

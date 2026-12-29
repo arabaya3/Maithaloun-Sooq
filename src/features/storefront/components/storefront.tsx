@@ -342,7 +342,10 @@ export function Storefront({
         }
       />
       <main className="page-shell storefront-main">
-        <h1 className="sr-only">{m.store.shopHeading}</h1>
+        <header className="home-intro">
+          <h1>{m.store.shopHeading}</h1>
+          <p>{m.store.shopIntro}</p>
+        </header>
         {hasActiveFilter ? null : (
           <div className="catalog-merchandising">
             <DailyCategoryBanner

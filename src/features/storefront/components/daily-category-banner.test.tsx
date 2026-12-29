@@ -113,8 +113,10 @@ describe("DailyCategoryBanner", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "الغسيل" }),
     ).toBeVisible();
-    expect(screen.getByText("اكتشف الغسيل")).toBeVisible();
-    expect(screen.getByText("14 منتجًا في هذا القسم")).toBeVisible();
+    // The subtitle and the product count read as one plain sentence, not a separate pill.
+    expect(
+      screen.getByText("اكتشف الغسيل · 14 منتجًا في هذا القسم"),
+    ).toBeVisible();
     const cta = screen.getByRole("link", { name: /^تسوّق القسم: الغسيل/ });
     expect(cta).toHaveAttribute(
       "href",

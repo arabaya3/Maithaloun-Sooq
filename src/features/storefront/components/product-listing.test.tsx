@@ -92,7 +92,7 @@ describe("ProductListing", () => {
     expect(cards()[0]).toBe("p00");
   });
 
-  it("marks only products created since the cut-off as new", () => {
+  it("shows no status badge on product cards, new or not", () => {
     renderWithProviders(
       <ProductListing
         products={products.slice(28)}
@@ -101,6 +101,6 @@ describe("ProductListing", () => {
       />,
       { products },
     );
-    expect(screen.getAllByText("جديد")).toHaveLength(1);
+    expect(screen.queryByText("جديد")).toBeNull();
   });
 });

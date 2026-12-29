@@ -113,7 +113,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
           >
             <div className="section-heading">
               <div>
-                <span className="eyebrow">{m.catalog.sameCategory}</span>
                 <h2 id="related-products-title">{m.catalog.relatedProducts}</h2>
               </div>
               {category ? (
