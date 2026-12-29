@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   CalendarDays,
   ChartNoAxesColumn,
+  Camera,
   ChevronLeft,
   ClipboardList,
   HandCoins,
@@ -261,6 +262,9 @@ export default async function AdminTodayPage() {
   }).format(new Date());
 
   const quickActions = [
+    can(actor, "sales.record")
+      ? { href: "/admin/sales/photo", label: "بيع بالصورة", Icon: Camera }
+      : null,
     can(actor, "sales.record")
       ? { href: "/admin/sales/new", label: "بيع سريع", Icon: HandCoins }
       : null,

@@ -1665,3 +1665,78 @@
 .admin-wa-thread small {
   color: var(--admin-muted);
 }
+
+/* Sale by photo ------------------------------------------------------------ */
+
+.admin-photo-sale {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.admin-photo-sale-thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-photo-sale-thumbs li {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-md);
+  background: var(--admin-surface);
+}
+
+.admin-photo-sale-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-photo-sale-thumbs button {
+  position: absolute;
+  inset-block-start: var(--space-1);
+  inset-inline-end: var(--space-1);
+  background: var(--admin-surface);
+}
+
+.admin-photo-note {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--admin-radius-sm);
+  background: var(--admin-success-bg);
+  color: var(--admin-text);
+  font-size: 0.875rem;
+}
+
+.admin-photo-note p {
+  margin: 0;
+}
+
+.admin-photo-note.is-check {
+  background: var(--admin-warning-bg);
+}
+
+.admin-photo-note.is-unmatched {
+  border: 1px solid var(--admin-danger-border);
+  background: var(--admin-danger-bg);
+  color: var(--admin-danger-text);
+}
+
+.admin-photo-note-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.admin-photo-warnings {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--admin-muted);
+}

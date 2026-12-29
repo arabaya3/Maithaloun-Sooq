@@ -7,6 +7,8 @@ import { SummaryService } from "@/features/reminders/application/summary-service
 import { ReportService } from "@/features/reports/application/report-service";
 import { CustomerService } from "@/features/sales/application/customer-service";
 import { SalesService } from "@/features/sales/application/sales-service";
+import { PhotoSaleService } from "@/features/sales/application/photo-sale-service";
+import { getSalePhotoRecognizer } from "@/server/ai/sale-photo-recognizer";
 import { getInsightGenerator } from "@/server/ai/insight-generator";
 import { VoiceService } from "@/features/voice/application/voice-service";
 import { getVoiceInterpreter } from "@/server/ai/voice-interpreter";
@@ -55,6 +57,10 @@ export const purchaseService = new PurchaseService(db);
 export const supplierService = new SupplierService(db);
 export const salesService = new SalesService(db);
 export const customerService = new CustomerService(db);
+export const photoSaleService = new PhotoSaleService({
+  listStock: (actor) => inventoryService.listStock(actor),
+  recognizer: getSalePhotoRecognizer,
+});
 export const reportService = new ReportService(
   db,
   customerService,

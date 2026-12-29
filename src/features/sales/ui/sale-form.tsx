@@ -71,6 +71,45 @@ function FieldError({ message }: { message?: string }) {
   ) : null;
 }
 
+function PhotoNote({
+  note,
+  onPick,
+}: {
+  note: NonNullable<SaleLineDraft["photoNote"]>;
+  onPick: (variantId: string) => void;
+}) {
+  return (
+    <div className={`admin-photo-note is-${note.status}`} role="note">
+      {note.status === "unmatched" ? (
+        <p>
+          لم أجده في المنتجات: <bdi>{note.readName}</bdi>. اختاري المنتج أو
+          احذفي السطر.
+        </p>
+      ) : (
+        <p>
+          {note.status === "check" ? "تأكدي من المنتج. " : ""}
+          في الصورة: <bdi>{note.readName}</bdi> · الثقة {note.confidence}٪
+        </p>
+      )}
+      {note.status !== "matched" && note.alternatives.length ? (
+        <div className="admin-photo-note-options">
+          <span>هل هو:</span>
+          {note.alternatives.map((option) => (
+            <button
+              key={option.variantId}
+              type="button"
+              className="admin-btn admin-btn-secondary"
+              onClick={() => onPick(option.variantId)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function SaleForm({
   variants,
   customers,
@@ -78,6 +117,7 @@ export function SaleForm({
   source = "manual",
   initialReview,
   onSaved,
+  againHref = "/admin/sales/new",
 }: {
   variants: readonly SaleVariantOption[];
   customers: readonly { id: string; name: string; balanceAgorot: number }[];
@@ -85,6 +125,7 @@ export function SaleForm({
   source?: SaleSource;
   initialReview?: { preview: SalePreview; payload: SalePayload };
   onSaved?: (result: SalePostResult, edited: boolean) => void;
+  againHref?: string;
 }) {
   const [draft, setDraft] = useState(initialDraft);
   const [errors, setErrors] = useState<SaleDraftErrors>({});
@@ -136,6 +177,8 @@ export function SaleForm({
       variant?.sellingUnits?.[0];
     updateLine(key, {
       variantId,
+      // The owner chose the product, so the photo's guess no longer applies.
+      photoNote: undefined,
       sellingUnitId: unit?.id ?? "",
       unitPrice: unit
         ? formatAgorotAsIlsInput(unit.priceAgorot)
@@ -222,7 +265,7 @@ export function SaleForm({
           </Link>
           <Link
             className="admin-btn admin-btn-secondary"
-            href="/admin/sales/new"
+            href={againHref}
             prefetch={false}
           >
             بيع جديد
@@ -315,6 +358,12 @@ export function SaleForm({
                 <p className="admin-muted">
                   كما قيل: <bdi>{line.spokenText}</bdi>
                 </p>
+              ) : null}
+              {line.photoNote ? (
+                <PhotoNote
+                  note={line.photoNote}
+                  onPick={(variantId) => selectVariant(line.key, variantId)}
+                />
               ) : null}
               <FieldError message={errors[`${line.key}.variantId`]} />
               {(() => {
