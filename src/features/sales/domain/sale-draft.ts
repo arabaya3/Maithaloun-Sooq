@@ -22,6 +22,13 @@ export interface SaleLineDraft {
   quantity: string;
   unitPrice: string;
   spokenText?: string;
+  // Set when the line came from a photo: what was read and how sure the match is.
+  photoNote?: {
+    status: "matched" | "check" | "unmatched";
+    readName: string;
+    confidence: number;
+    alternatives: Array<{ variantId: string; label: string }>;
+  };
 }
 
 export interface SaleDraft {

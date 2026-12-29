@@ -252,6 +252,12 @@ interface AddTask {
 
 const addTasks: AddTask[] = [
   {
+    href: "/admin/sales/photo",
+    label: "بيع بالصورة",
+    hint: "صوّري ما اشتراه الزبون، راجعي، ثم أكّدي",
+    Icon: ShoppingBag,
+  },
+  {
     href: "/admin/inventory/capture",
     label: "تصوير فاتورة شراء",
     hint: "قراءة الأصناف والأسعار من الصورة",
