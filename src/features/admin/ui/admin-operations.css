@@ -1764,3 +1764,48 @@
   padding: 0;
   list-style: none;
 }
+
+/* A checkbox with its sentence beside it, as one 44px tap target. */
+.admin-app .admin-accounting-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 2.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.admin-app .admin-accounting-check input {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  accent-color: var(--admin-forest);
+}
+
+/* Report tables: amounts never break across lines. */
+.admin-app .admin-accounting-table .admin-num {
+  white-space: nowrap;
+}
+
+.admin-app .admin-accounting-table tbody th {
+  font-weight: 600;
+}
+
+/* On the phone a report table keeps only the account and its balance. */
+@media (max-width: 47.99rem) {
+  .admin-app .admin-accounting-table .admin-accounting-wide {
+    display: none;
+  }
+}
+
+.admin-app .admin-accounting-narrow {
+  display: block;
+  margin-block-start: var(--space-1);
+}
+
+@media (min-width: 48rem) {
+  .admin-app .admin-accounting-narrow {
+    display: none;
+  }
+}

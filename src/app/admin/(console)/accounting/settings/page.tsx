@@ -83,7 +83,7 @@ export default async function AccountingSettingsPage({
         </p>
         {canEdit ? (
           <form action={updateVatAction} className="admin-form">
-            <label className="admin-check">
+            <label className="admin-accounting-check">
               <input
                 type="checkbox"
                 name="vatEnabled"

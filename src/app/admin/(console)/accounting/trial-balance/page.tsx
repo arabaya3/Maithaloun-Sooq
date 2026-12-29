@@ -52,12 +52,16 @@ export default async function TrialBalancePage({
       </BalanceNote>
       <section className="admin-panel" aria-label="الحسابات">
         <div className="admin-table-wrap">
-          <table className="admin-data-table">
+          <table className="admin-data-table admin-accounting-table">
             <thead>
               <tr>
                 <th scope="col">الحساب</th>
-                <th scope="col">مدين في الفترة</th>
-                <th scope="col">دائن في الفترة</th>
+                <th scope="col" className="admin-accounting-wide">
+                  مدين في الفترة
+                </th>
+                <th scope="col" className="admin-accounting-wide">
+                  دائن في الفترة
+                </th>
                 <th scope="col">الرصيد</th>
               </tr>
             </thead>
@@ -74,10 +78,10 @@ export default async function TrialBalancePage({
                         {row.account.nameAr}
                       </a>
                     </th>
-                    <td>
+                    <td className="admin-accounting-wide">
                       <Money agorot={row.periodDebitAgorot} />
                     </td>
-                    <td>
+                    <td className="admin-accounting-wide">
                       <Money agorot={row.periodCreditAgorot} />
                     </td>
                     <td>
@@ -91,13 +95,15 @@ export default async function TrialBalancePage({
             <tfoot>
               <tr>
                 <th scope="row">المجموع</th>
-                <td>
+                <td className="admin-accounting-wide">
                   <Money agorot={trial.totals.periodDebitAgorot} />
                 </td>
-                <td>
+                <td className="admin-accounting-wide">
                   <Money agorot={trial.totals.periodCreditAgorot} />
                 </td>
-                <td />
+                <td className="admin-num">
+                  {trial.balanced ? "متوازن" : "غير متوازن"}
+                </td>
               </tr>
             </tfoot>
           </table>

@@ -21,12 +21,16 @@ export function LedgerTable({
       </p>
       {ledger.rows.length ? (
         <div className="admin-table-wrap">
-          <table className="admin-data-table">
+          <table className="admin-data-table admin-accounting-table">
             <thead>
               <tr>
                 <th scope="col">التاريخ والبيان</th>
-                <th scope="col">مدين</th>
-                <th scope="col">دائن</th>
+                <th scope="col" className="admin-accounting-wide">
+                  مدين
+                </th>
+                <th scope="col" className="admin-accounting-wide">
+                  دائن
+                </th>
                 <th scope="col">{balanceLabel}</th>
               </tr>
             </thead>
@@ -43,13 +47,17 @@ export function LedgerTable({
                     <small className="admin-muted">
                       {sourceTypeLabels[row.sourceType]}
                     </small>
+                    <span className="admin-accounting-narrow">
+                      {row.debitAgorot ? "مدين " : "دائن "}
+                      <Money agorot={row.debitAgorot || row.creditAgorot} />
+                    </span>
                   </th>
-                  <td>
+                  <td className="admin-accounting-wide">
                     {row.debitAgorot ? (
                       <Money agorot={row.debitAgorot} />
                     ) : null}
                   </td>
-                  <td>
+                  <td className="admin-accounting-wide">
                     {row.creditAgorot ? (
                       <Money agorot={row.creditAgorot} />
                     ) : null}

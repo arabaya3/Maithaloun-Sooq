@@ -81,7 +81,7 @@ export default async function CashPage({
             />
           </label>
           <label>
-            البند (للمصروف)
+            بند المصروف (للمصروف فقط)
             <select name="expenseAccountId" defaultValue={categories[0]?.id}>
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>
@@ -91,7 +91,7 @@ export default async function CashPage({
             </select>
           </label>
           <label>
-            دُفع المصروف من
+            دُفع المصروف من (للمصروف فقط)
             <select name="paidFrom" defaultValue="cash">
               <option value="cash">الصندوق</option>
               <option value="bank">البنك</option>
@@ -145,6 +145,7 @@ export default async function CashPage({
                       <button
                         type="submit"
                         className="admin-btn admin-btn-ghost admin-btn-sm"
+                        aria-label={`عكس: ${entry.description}`}
                       >
                         عكس
                       </button>

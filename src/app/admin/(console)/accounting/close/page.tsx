@@ -101,7 +101,7 @@ export default async function ClosePage({
       ) : (
         <ol className="admin-accounting-steps">
           <li className="admin-panel">
-            <h2>١. التحقق</h2>
+            <h2>الخطوة الأولى: التحقق</h2>
             <ul className="admin-line-list">
               <Check ok={checklist.yearEnded}>
                 {checklist.yearEnded
@@ -127,7 +127,7 @@ export default async function ClosePage({
             </ul>
           </li>
           <li className="admin-panel">
-            <h2>٢. ربح السنة</h2>
+            <h2>الخطوة الثانية: ربح السنة</h2>
             <p>
               {checklist.netProfitAgorot >= 0 ? "ربح" : "خسارة"} سنة {year}:{" "}
               <strong>
@@ -139,17 +139,17 @@ export default async function ClosePage({
             </p>
           </li>
           <li className="admin-panel">
-            <h2>٣. الإقفال</h2>
+            <h2>الخطوة الثالثة: الإقفال</h2>
             {canClose ? (
               <form action={closeYearAction} className="admin-form">
                 <input type="hidden" name="year" value={year} />
                 {checklist.stockCountPosted ? null : (
-                  <label className="admin-check">
+                  <label className="admin-accounting-check">
                     <input type="checkbox" name="stockCountConfirmed" />
                     جردت المخزون وسجلت كل الفروقات
                   </label>
                 )}
-                <label className="admin-check">
+                <label className="admin-accounting-check">
                   <input type="checkbox" name="confirm" required />
                   أفهم أنه لن يمكن تسجيل شيء بتاريخ {year} بعد الإقفال
                 </label>
