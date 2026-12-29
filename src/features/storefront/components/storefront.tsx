@@ -24,7 +24,7 @@ import {
   type CategoryId,
   type Product,
 } from "@/features/catalog/domain/product";
-import { filterProducts } from "@/features/catalog/domain/product-search";
+import { searchProducts } from "@/features/catalog/domain/product-search";
 import {
   DEFAULT_PRODUCT_SORT,
   parseProductSort,
@@ -286,21 +286,26 @@ export function Storefront({
     [daily, products],
   );
 
+  const search = useMemo(
+    () => searchProducts(products, { query, categoryId: category, categories }),
+    [categories, category, products, query],
+  );
+  // Closest matches stay in relevance order; a chosen sort applies to real matches only.
   const filteredProducts = useMemo(
     () =>
-      sortProducts(
-        filterProducts(products, { query, categoryId: category }),
-        sort,
-      ),
-    [category, products, query, sort],
+      search.match === "closest"
+        ? [...search.products]
+        : sortProducts(search.products, sort),
+    [search, sort],
   );
   // A new search or category starts again from the first batch.
   const visibleCount = batch.key === filterKey ? batch.count : CATALOG_BATCH;
   const categoryCounts = useMemo(() => {
-    const matches = filterProducts(products, {
+    const matches = searchProducts(products, {
       query,
       categoryId: ALL_CATEGORIES,
-    });
+      categories,
+    }).products;
     const counts = new Map<CategoryId, number>([
       [ALL_CATEGORIES, matches.length],
     ]);
@@ -310,7 +315,7 @@ export function Storefront({
       }
     }
     return counts;
-  }, [products, query]);
+  }, [categories, products, query]);
   const visibleProducts = filteredProducts.slice(0, visibleCount);
   const remaining = filteredProducts.length - visibleProducts.length;
   const selectedCategory = categories.find((item) => item.code === category);
@@ -465,6 +470,11 @@ export function Storefront({
 
           {filteredProducts.length ? (
             <>
+              {search.match === "closest" ? (
+                <p className="search-closest-note" role="status">
+                  {m.store.closestResults}
+                </p>
+              ) : null}
               <div className="product-grid">
                 {visibleProducts.map((product) => (
                   <ProductCard
