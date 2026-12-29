@@ -32,6 +32,7 @@
     "db:seed": "tsx tools/seed-database.ts",
     "db:test:prepare": "tsx tools/prepare-test-database.ts",
     "admin:owner": "tsx tools/create-owner.ts",
+    "accounting:backfill": "tsx tools/accounting-backfill.ts",
     "admin:owner:production": "tsx tools/create-production-owner.ts",
     "push:keys": "tsx tools/generate-vapid-keys.ts",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:db && pnpm test:e2e:full && pnpm build",

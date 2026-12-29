@@ -59,7 +59,10 @@ describe("schema hygiene", () => {
         'customer_ledger_entries',
         'supplier_ledger_entries',
         'customer_payments',
-        'admin_audit_events'
+        'admin_audit_events',
+        'journal_entries',
+        'journal_lines',
+        'accounting_period_events'
       ]) as t(name)
       where not exists (
         select 1

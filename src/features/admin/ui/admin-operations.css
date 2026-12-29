@@ -1749,3 +1749,18 @@
   padding-inline-start: var(--space-5);
   color: var(--admin-muted);
 }
+
+/* Accounting: the total under a report section. */
+.admin-accounting-total {
+  margin-block-start: var(--space-2);
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--admin-border);
+}
+
+.admin-accounting-steps {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

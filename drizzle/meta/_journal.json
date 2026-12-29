@@ -239,6 +239,13 @@
       "when": 1797687810033,
       "tag": "0033_product_photo_intake",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798566173488,
+      "tag": "0034_accounting",
+      "breakpoints": true
     }
   ]
 }

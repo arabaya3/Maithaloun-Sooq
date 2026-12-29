@@ -9,3 +9,4 @@ export * from "./schema-qa";
 export * from "./schema-shop-assistant";
 export * from "./schema-social";
 export * from "./schema-product-intake";
+export * from "./schema-accounting";
