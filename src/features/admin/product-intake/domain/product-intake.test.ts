@@ -22,6 +22,10 @@ import { parsePackCount, parseSize } from "./size";
 describe("sizes", () => {
   it("reads Arabic and Latin sizes in one unit", () => {
     expect(parseSize("1 لتر")).toEqual({ kind: "volume", base: 1000 });
+    // Hebrew units as Israeli shop pages write them.
+    expect(parseSize("7 ק''ג")).toEqual({ kind: "mass", base: 7000 });
+    expect(parseSize('400 מ"ל')).toEqual({ kind: "volume", base: 400 });
+    expect(parseSize("1.5 ליטר")).toEqual({ kind: "volume", base: 1500 });
     expect(parseSize("١٠٠٠ مل")).toEqual({ kind: "volume", base: 1000 });
     expect(parseSize("1.5L")).toEqual({ kind: "volume", base: 1500 });
     expect(parseSize("750مل")).toEqual({ kind: "volume", base: 750 });

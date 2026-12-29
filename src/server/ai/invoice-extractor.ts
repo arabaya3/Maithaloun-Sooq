@@ -38,7 +38,8 @@ function openAiExtractor(): InvoiceExtractor {
         content: [
           {
             type: "input_text",
-            text: "Extract this purchase invoice. The pages are in order.",
+            // Today's date stops the model from flagging a recent invoice date as being in the future.
+            text: `Extract this purchase invoice. The pages are in order. Today is ${new Date().toISOString().slice(0, 10)}.`,
           },
           ...pages,
         ],

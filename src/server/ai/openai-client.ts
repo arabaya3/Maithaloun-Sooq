@@ -90,9 +90,29 @@ const UNSUPPORTED_SCHEMA_KEYS = new Set([
   "maxItems",
 ]);
 
+// Claude rejects an enum next to a type list such as ["string", "null"]; the same meaning as anyOf is accepted.
+function splitNullableEnum(
+  schema: Record<string, unknown>,
+): Record<string, unknown> | null {
+  const { type, enum: values, ...rest } = schema;
+  if (!Array.isArray(type) || !type.includes("null") || !Array.isArray(values))
+    return null;
+  const types = type.filter((name) => name !== "null");
+  const options = values.filter((value) => value !== null);
+  return {
+    ...rest,
+    anyOf: [
+      { type: types.length === 1 ? types[0] : types, enum: options },
+      { type: "null" },
+    ],
+  };
+}
+
 export function toClaudeSchema(schema: unknown): unknown {
   if (Array.isArray(schema)) return schema.map(toClaudeSchema);
   if (!schema || typeof schema !== "object") return schema;
+  const split = splitNullableEnum(schema as Record<string, unknown>);
+  if (split) return toClaudeSchema(split);
   return Object.fromEntries(
     Object.entries(schema)
       .filter(([key]) => !UNSUPPORTED_SCHEMA_KEYS.has(key))
@@ -245,6 +265,10 @@ export async function transcribeAudio(input: {
   } catch (error) {
     if (error instanceof AiError) throw error;
     throw new AiError("AI_REQUEST_FAILED");
+  }
+  // A rejected key means speech-to-text is unavailable: the owner is told to type rather than retry.
+  if (response.status === 401 || response.status === 403) {
+    throw new AiError("AI_NOT_CONFIGURED");
   }
   if (!response.ok) throw new AiError("AI_REQUEST_FAILED");
   const parsed = z

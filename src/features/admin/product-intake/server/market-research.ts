@@ -168,8 +168,8 @@ function claudeSearcher(): ScopeSearcher {
               max_uses: 4,
               user_location: {
                 type: "approximate",
+                // Claude's web search rejects the PS country code; the city and time zone still localise it.
                 city: "Jenin",
-                country: "PS",
                 timezone: "Asia/Hebron",
               },
             },

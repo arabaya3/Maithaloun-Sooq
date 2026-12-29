@@ -47,6 +47,40 @@ describe("AI provider selection", () => {
   });
 });
 
+describe("transcribeAudio", () => {
+  it("reports a rejected OpenAI key as not configured", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "bad");
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response("{}", { status: 401 }));
+    const { transcribeAudio } = await import("./openai-client");
+    await expect(
+      transcribeAudio({
+        bytes: Buffer.from("x"),
+        mimeType: "audio/webm",
+        filename: "a.webm",
+        model: "m",
+        language: "ar",
+        timeoutMs: 1_000,
+      }),
+    ).rejects.toMatchObject({ code: "AI_NOT_CONFIGURED" });
+    fetchMock.mockRestore();
+  });
+});
+
+describe("toClaudeSchema nullable enums", () => {
+  it("rewrites an enum with a nullable type list as anyOf, which Claude accepts", () => {
+    expect(
+      toClaudeSchema({
+        type: ["string", "null"],
+        enum: ["paid", "unpaid", null],
+      }),
+    ).toEqual({
+      anyOf: [{ type: "string", enum: ["paid", "unpaid"] }, { type: "null" }],
+    });
+  });
+});
+
 describe("toClaudeSchema", () => {
   it("drops numeric and length constraints but keeps property names", () => {
     expect(
