@@ -28,8 +28,8 @@ export function createOrderRequestFingerprint(
       .sort((left, right) => left.productId.localeCompare(right.productId)),
     // Added only when used, so requests from before these fields hash exactly as they did.
     ...(request.landmark ? { landmark: request.landmark } : {}),
-    ...(request.checkoutChannel === "whatsapp"
-      ? { checkoutChannel: "whatsapp" }
+    ...(request.checkoutChannel !== "web"
+      ? { checkoutChannel: request.checkoutChannel }
       : {}),
     ...(request.fulfillmentMethod === "pickup"
       ? { fulfillmentMethod: "pickup" }

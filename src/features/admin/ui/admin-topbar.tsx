@@ -18,6 +18,8 @@ const titles: Record<string, string> = {
   "/admin/settings/users": "حسابات الإدارة",
   "/admin/audit": "سجل التدقيق",
   "/admin/whatsapp": "مساعد واتساب",
+  "/admin/messages": "الرسائل",
+  "/admin/integrations": "الربط",
   "/admin/social": "فيسبوك",
   "/admin/social/queue": "قائمة النشر",
   "/admin/social/inbox": "صندوق الرسائل",

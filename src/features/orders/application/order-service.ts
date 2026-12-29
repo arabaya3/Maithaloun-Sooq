@@ -228,8 +228,7 @@ export class OrderService {
               customerName: request.customerName,
               totalAgorot: finalTotalAgorot,
               fulfillmentMethod: priced.fulfillmentMethod,
-              channel:
-                request.checkoutChannel === "whatsapp" ? "whatsapp" : "web",
+              channel: request.checkoutChannel,
               lines: resolvedItems.map((item) => ({
                 name: getProductDisplayName({
                   nameAr: item.product.nameAr,

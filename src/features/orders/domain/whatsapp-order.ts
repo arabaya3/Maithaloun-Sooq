@@ -3,8 +3,34 @@ import { formatIls } from "@/shared/lib/format-currency";
 import { isSupportedWhatsAppE164 } from "./phone";
 
 export const STORE_WHATSAPP_KEY = "store_whatsapp_e164";
+/** What the website's checkout may send. */
 export const checkoutChannels = ["web", "whatsapp"] as const;
-export type CheckoutChannel = (typeof checkoutChannels)[number];
+/** Every channel an order can come from: chat orders confirmed by the assistant add the rest. */
+export const orderChannels = [
+  ...checkoutChannels,
+  "instagram",
+  "messenger",
+  "email",
+] as const;
+export type CheckoutChannel = (typeof orderChannels)[number];
+
+const channelLabelsAr: Record<CheckoutChannel, string> = {
+  web: "من الموقع",
+  whatsapp: "عبر واتساب",
+  instagram: "عبر إنستغرام",
+  messenger: "عبر ماسنجر",
+  email: "عبر البريد",
+};
+
+export function orderChannelLabelAr(channel: string): string {
+  return channelLabelsAr[channel as CheckoutChannel] ?? channelLabelsAr.web;
+}
+
+export function asOrderChannel(value: string): CheckoutChannel {
+  return (orderChannels as readonly string[]).includes(value)
+    ? (value as CheckoutChannel)
+    : "web";
+}
 
 export interface WhatsAppOrderLine {
   name: string;

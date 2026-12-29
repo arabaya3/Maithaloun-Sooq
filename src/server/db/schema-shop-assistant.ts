@@ -22,12 +22,19 @@ const updatedAt = timestamp("updated_at", { withTimezone: true, mode: "date" })
   .notNull()
   .defaultNow();
 
-/** One customer conversation per WhatsApp number, with the assistant's cart and the owner's pause switch. */
+/**
+ * One customer conversation per WhatsApp number (or per Instagram, Messenger or email sender), with
+ * the assistant's cart and the owner's pause switch. Outside WhatsApp, customer_e164 is the phone the
+ * customer gave in the chat, and channel_user_id is the platform's sender id or the email address.
+ */
 export const shopConversations = pgTable(
   "shop_conversations",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    customerE164: varchar("customer_e164", { length: 20 }).notNull(),
+    channel: varchar("channel", { length: 16 }).notNull().default("whatsapp"),
+    channelUserId: varchar("channel_user_id", { length: 320 }),
+    contactLabel: varchar("contact_label", { length: 160 }),
+    customerE164: varchar("customer_e164", { length: 20 }),
     customerName: varchar("customer_name", { length: 120 }),
     deliveryNote: varchar("delivery_note", { length: 300 }),
     // [{ productId, variantId, sellingUnitId, unitsPerSale, quantity }]; prices are never stored here.
@@ -54,11 +61,20 @@ export const shopConversations = pgTable(
     updatedAt,
   },
   (table) => [
-    uniqueIndex("shop_conversations_customer_e164_idx").on(table.customerE164),
+    uniqueIndex("shop_conversations_customer_e164_idx")
+      .on(table.customerE164)
+      .where(sql`${table.channel} = 'whatsapp'`),
+    uniqueIndex("shop_conversations_channel_user_idx")
+      .on(table.channel, table.channelUserId)
+      .where(sql`${table.channelUserId} IS NOT NULL`),
     index("shop_conversations_last_order_idx").on(table.lastOrderId),
     check(
       "shop_conversations_e164_format",
-      sql`${table.customerE164} ~ '^\\+[1-9][0-9]{7,14}$' OR ${table.isTest}`,
+      sql`${table.customerE164} IS NULL OR ${table.customerE164} ~ '^\\+[1-9][0-9]{7,14}$' OR ${table.isTest}`,
+    ),
+    check(
+      "shop_conversations_channel_key",
+      sql`(${table.channel} = 'whatsapp' AND ${table.customerE164} IS NOT NULL) OR (${table.channel} IN ('instagram', 'messenger', 'email') AND ${table.channelUserId} IS NOT NULL)`,
     ),
   ],
 );

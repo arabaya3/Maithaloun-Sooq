@@ -1,9 +1,11 @@
 import { formatIls } from "@/shared/lib/format-currency";
 
+import { orderChannelLabelAr, type CheckoutChannel } from "./whatsapp-order";
+
 export type OrderNotificationInput = {
   customerName: string;
   totalAgorot: number;
-  channel: "web" | "whatsapp";
+  channel: CheckoutChannel;
   fulfillmentMethod?: "delivery" | "pickup";
   lines: readonly { name: string; quantity: number }[];
 };
@@ -36,7 +38,7 @@ export function orderCreatedNotification(input: OrderNotificationInput): {
     : others > 0
       ? `${first} و${others === 1 ? "صنف آخر" : `${others} أصناف أخرى`}`
       : first;
-  const channel = input.channel === "whatsapp" ? "عبر واتساب" : "من الموقع";
+  const channel = orderChannelLabelAr(input.channel);
 
   return {
     title: clip(`طلب جديد · ${formatIls(input.totalAgorot)}`, TITLE_MAX),

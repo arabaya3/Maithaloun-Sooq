@@ -18,6 +18,7 @@ import {
   type OrderService,
 } from "@/features/orders/application/order-service";
 import { checkoutRequestSchema } from "@/features/orders/domain/checkout-request";
+import { normalizePalestinianPhone } from "@/features/orders/domain/phone";
 import * as schema from "@/server/db/schema";
 
 import { decodeCartCode } from "../domain/cart-code";
@@ -31,7 +32,11 @@ import {
   messageLocale,
 } from "../domain/message-intent";
 import { replies } from "../domain/replies";
-import type { InboundMessage, MessageSender } from "../domain/transport";
+import type {
+  InboundMessage,
+  MessageSender,
+  ShopChannel,
+} from "../domain/transport";
 
 type Database = PostgresJsDatabase<typeof schema>;
 export type Conversation = typeof schema.shopConversations.$inferSelect;
@@ -57,6 +62,8 @@ export interface AssistantTurnContext {
   prepareOrder(details: {
     name: string;
     deliveryNote: string | null;
+    /** Outside WhatsApp the customer's mobile number comes from the chat. */
+    phone?: string | null;
   }): Promise<{ ok: true; message: string } | { ok: false; code: string }>;
   requestHuman(): Promise<string>;
   /** A reply that must be sent word for word (order summary), replacing the AI's own text. */
@@ -69,6 +76,7 @@ export type AiTurn = (
 ) => Promise<string>;
 
 export interface HandleResult {
+  conversationId: string;
   handled:
     | "duplicate"
     | "stale"
@@ -83,8 +91,9 @@ export interface HandleResult {
 }
 
 function phoneParts(
-  e164: string,
+  e164: string | null,
 ): { countryCode: "970" | "972"; national: string } | null {
+  if (!e164) return null;
   const match = /^\+(970|972)(5\d{8})$/.exec(e164);
   return match
     ? { countryCode: match[1] as "970" | "972", national: `0${match[2]}` }
@@ -107,9 +116,13 @@ export class ShopAssistantService {
   async handleInbound(
     inbound: InboundMessage,
     sender: MessageSender,
+    options: {
+      /** False stores the message for the owner's inbox without any automatic answer. */
+      autoReply?: boolean;
+    } = {},
   ): Promise<HandleResult> {
     const test = inbound.provider === "simulator";
-    const conversation = await this.conversationFor(inbound.fromE164, test);
+    const conversation = await this.conversationFor(inbound, test);
 
     // A provider may deliver the same message twice: the unique id makes the second one a no-op.
     const [stored] = await this.database
@@ -124,9 +137,14 @@ export class ShopAssistantService {
       })
       .onConflictDoNothing()
       .returning({ id: schema.shopMessages.id });
-    if (!stored) return { handled: "duplicate", replies: [] };
+    if (!stored)
+      return {
+        conversationId: conversation.id,
+        handled: "duplicate",
+        replies: [],
+      };
     if (Date.now() - inbound.receivedAt.getTime() > MAX_MESSAGE_AGE_MS) {
-      return { handled: "stale", replies: [] };
+      return { conversationId: conversation.id, handled: "stale", replies: [] };
     }
 
     await this.database
@@ -137,17 +155,30 @@ export class ShopAssistantService {
     const locale = messageLocale(inbound.text);
     const send = (text: string) => this.send(conversation, sender, text);
 
-    // The owner is talking to this customer: the assistant stays silent.
-    if (conversation.botPaused) return { handled: "paused", replies: [] };
+    // The owner is talking to this customer (or the channel's bot is off): the assistant stays silent.
+    if (conversation.botPaused || options.autoReply === false)
+      return {
+        conversationId: conversation.id,
+        handled: "paused",
+        replies: [],
+      };
 
     if (asksForHuman(inbound.text)) {
       const text = await this.handOver(conversation, locale);
       await send(text);
-      return { handled: "human", replies: [text] };
+      return {
+        conversationId: conversation.id,
+        handled: "human",
+        replies: [text],
+      };
     }
 
     if (await this.overHourlyLimit(conversation.id)) {
-      return { handled: "limited", replies: [] };
+      return {
+        conversationId: conversation.id,
+        handled: "limited",
+        replies: [],
+      };
     }
 
     // A clear "yes" right after the summary places the order; the AI is not involved.
@@ -164,11 +195,19 @@ export class ShopAssistantService {
         await this.handOver(conversation, locale);
         const text = replies.ordersNotOpen(locale);
         await send(text);
-        return { handled: "human", replies: [text] };
+        return {
+          conversationId: conversation.id,
+          handled: "human",
+          replies: [text],
+        };
       }
       const text = await this.placeOrder(conversation, locale);
       await send(text);
-      return { handled: "order", replies: [text] };
+      return {
+        conversationId: conversation.id,
+        handled: "order",
+        replies: [text],
+      };
     }
 
     // The website's WhatsApp message carries the exact cart: restore and re-price it.
@@ -180,7 +219,11 @@ export class ShopAssistantService {
         ? replies.cartRestored(priced.quote, locale)
         : replies.cartProblem(priced.code, locale);
       await send(text);
-      return { handled: "cart", replies: [text] };
+      return {
+        conversationId: conversation.id,
+        handled: "cart",
+        replies: [text],
+      };
     }
 
     const fresh = await this.reload(conversation.id);
@@ -196,11 +239,15 @@ export class ShopAssistantService {
     } catch {
       text = replies.unavailable(locale);
       await send(text);
-      return { handled: "fallback", replies: [text] };
+      return {
+        conversationId: conversation.id,
+        handled: "fallback",
+        replies: [text],
+      };
     }
     if (!text.trim()) text = replies.unavailable(locale);
     await send(text);
-    return { handled: "ai", replies: [text] };
+    return { conversationId: conversation.id, handled: "ai", replies: [text] };
   }
 
   async setPaused(conversationId: string, paused: boolean): Promise<void> {
@@ -245,7 +292,20 @@ export class ShopAssistantService {
       quoteCart: () => this.quote(cart),
       prepareOrder: async (details) => {
         if (!cart.length) return { ok: false, code: "empty_cart" };
-        if (!phoneParts(current.customerE164) && !current.isTest) {
+        // Instagram, Messenger and email carry no phone number: the customer types it in the chat.
+        const givenPhone =
+          current.channel !== "whatsapp" && details.phone
+            ? normalizePalestinianPhone(details.phone)
+            : null;
+        if (
+          current.channel !== "whatsapp" &&
+          !givenPhone &&
+          !current.customerE164
+        ) {
+          return { ok: false, code: "phone_needed" };
+        }
+        const e164 = givenPhone ?? current.customerE164;
+        if (!phoneParts(e164) && !current.isTest) {
           context.exactReply = replies.unsupportedNumber(locale, this.storeUrl);
           return { ok: false, code: "unsupported_number" };
         }
@@ -256,6 +316,7 @@ export class ShopAssistantService {
           .set({
             customerName: details.name.slice(0, 120),
             deliveryNote: details.deliveryNote?.slice(0, 300) ?? null,
+            ...(givenPhone ? { customerE164: givenPhone } : {}),
             awaitingConfirmationVersion: current.cartVersion,
             updatedAt: new Date(),
           })
@@ -291,29 +352,37 @@ export class ShopAssistantService {
       .update(`shop-assistant:${conversation.id}:${conversation.cartVersion}`)
       .digest("hex");
     try {
+      const channel = channelOf(conversation);
       const order = await this.orders.create(
-        checkoutRequestSchema.parse({
-          idempotencyKey: toUuid(idempotencyKey),
-          customerName:
-            conversation.customerName ??
-            (locale === "ar" ? "عميل واتساب" : "WhatsApp customer"),
-          whatsappCountryCode: phone.countryCode,
-          whatsappNationalNumber: phone.national,
-          serviceAreaCode: "maythalun",
-          ...(conversation.deliveryNote && conversation.deliveryNote.length >= 8
-            ? { deliveryAddress: conversation.deliveryNote }
-            : {}),
-          customerNote:
-            conversation.deliveryNote && conversation.deliveryNote.length < 8
-              ? conversation.deliveryNote
-              : locale === "ar"
-                ? "طلب مؤكد عبر مساعد واتساب"
-                : "Confirmed with the WhatsApp assistant",
-          checkoutChannel: "whatsapp",
-          paymentMethod: "cash_on_delivery",
-          honeypot: "",
-          items: cart,
-        }),
+        {
+          ...checkoutRequestSchema.parse({
+            idempotencyKey: toUuid(idempotencyKey),
+            customerName:
+              conversation.customerName ??
+              (locale === "ar"
+                ? `عميل ${channelNamesAr[channelOf(conversation)]}`
+                : "Chat customer"),
+            whatsappCountryCode: phone.countryCode,
+            whatsappNationalNumber: phone.national,
+            serviceAreaCode: "maythalun",
+            ...(conversation.deliveryNote &&
+            conversation.deliveryNote.length >= 8
+              ? { deliveryAddress: conversation.deliveryNote }
+              : {}),
+            customerNote:
+              conversation.deliveryNote && conversation.deliveryNote.length < 8
+                ? conversation.deliveryNote
+                : locale === "ar"
+                  ? `طلب مؤكد عبر مساعد ${channelNamesAr[channelOf(conversation)]}`
+                  : "Confirmed with the chat assistant",
+            // The public checkout knows only web and WhatsApp; the chat channel is set after parsing.
+            checkoutChannel: "whatsapp",
+            paymentMethod: "cash_on_delivery",
+            honeypot: "",
+            items: cart,
+          }),
+          checkoutChannel: channel,
+        },
         { customerAccountId: null },
         { test: conversation.isTest, confirmedInChat: true },
       );
@@ -398,17 +467,47 @@ export class ShopAssistantService {
   }
 
   private async conversationFor(
-    e164: string,
+    inbound: InboundMessage,
     test: boolean,
   ): Promise<Conversation> {
+    const channel = inbound.channel ?? "whatsapp";
+    if (channel === "whatsapp") {
+      await this.database
+        .insert(schema.shopConversations)
+        .values({ customerE164: inbound.fromE164, isTest: test })
+        .onConflictDoNothing();
+      const [row] = await this.database
+        .select()
+        .from(schema.shopConversations)
+        .where(
+          and(
+            eq(schema.shopConversations.channel, "whatsapp"),
+            eq(schema.shopConversations.customerE164, inbound.fromE164),
+          ),
+        )
+        .limit(1);
+      return row!;
+    }
+    const senderId = (inbound.senderId ?? "").slice(0, 320);
+    if (!senderId) throw new Error("SENDER_ID_REQUIRED");
     await this.database
       .insert(schema.shopConversations)
-      .values({ customerE164: e164, isTest: test })
+      .values({
+        channel,
+        channelUserId: senderId,
+        contactLabel: inbound.senderLabel?.slice(0, 160) ?? null,
+        isTest: test,
+      })
       .onConflictDoNothing();
     const [row] = await this.database
       .select()
       .from(schema.shopConversations)
-      .where(eq(schema.shopConversations.customerE164, e164))
+      .where(
+        and(
+          eq(schema.shopConversations.channel, channel),
+          eq(schema.shopConversations.channelUserId, senderId),
+        ),
+      )
       .limit(1);
     return row!;
   }
@@ -468,10 +567,12 @@ export class ShopAssistantService {
     let providerMessageId: string | null = null;
     let deliveryStatus = "sent";
     try {
-      ({ providerMessageId } = await sender.sendText(
-        conversation.customerE164,
-        text,
-      ));
+      const to =
+        channelOf(conversation) === "whatsapp"
+          ? conversation.customerE164
+          : conversation.channelUserId;
+      if (!to) throw new Error("NO_RECIPIENT");
+      ({ providerMessageId } = await sender.sendText(to, text));
     } catch {
       deliveryStatus = "failed";
     }
@@ -513,6 +614,23 @@ export class ShopAssistantService {
       .where(eq(schema.shopMessages.conversationId, conversationId))
       .orderBy(asc(schema.shopMessages.createdAt));
   }
+}
+
+export const channelNamesAr: Record<ShopChannel, string> = {
+  whatsapp: "واتساب",
+  instagram: "إنستغرام",
+  messenger: "ماسنجر",
+  email: "البريد",
+};
+
+export function channelOf(
+  conversation: Pick<Conversation, "channel">,
+): ShopChannel {
+  return (
+    (["instagram", "messenger", "email"] as const).find(
+      (channel) => channel === conversation.channel,
+    ) ?? "whatsapp"
+  );
 }
 
 /** Formats 32 hex characters as an RFC 4122 shaped UUID, as the checkout schema expects. */

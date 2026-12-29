@@ -42,6 +42,8 @@ export const notificationTypeLabels: Readonly<Record<string, string>> = {
   order_created: "طلبات",
   debt_reminder: "ديون",
   business_summary: "ملخصات",
+  supplier_invoice: "فواتير موردين",
+  customer_message: "رسائل الزبائن",
 };
 
 function pushConfiguration() {

@@ -347,7 +347,7 @@ describe("shop assistant", () => {
       inbound("بدي منظف"),
       new SimulatorSender(),
     );
-    expect(result).toEqual({ handled: "ai", replies: ["أضفتها للسلة."] });
+    expect(result).toMatchObject({ handled: "ai", replies: ["أضفتها للسلة."] });
     const [conversation] = await db.select().from(schema.shopConversations);
     expect(conversation!.cart).toEqual([
       {
