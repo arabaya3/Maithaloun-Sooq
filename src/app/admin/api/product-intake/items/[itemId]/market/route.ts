@@ -22,7 +22,7 @@ export async function POST(
     const itemId = uuidParam.parse((await params).itemId);
     if (!(await underAiLimit(actor)))
       return json(
-        { ok: false, message: "تم استخدام البحث كثيراً. حاولي بعد قليل." },
+        { ok: false, message: "تم استخدام البحث كثيراً. حاول بعد قليل." },
         429,
       );
     const item = await productIntakeService.research(actor, itemId);

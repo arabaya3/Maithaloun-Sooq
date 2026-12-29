@@ -81,6 +81,27 @@ describe("product isolation", () => {
     }
   });
 
+  it("copies the product's own colours with no brightness, saturation or sharpness change", async () => {
+    // A label colour that a brightness or saturation lift would visibly move.
+    const label = await sharp({
+      create: { width: 400, height: 400, channels: 3, background: "#7a5c3e" },
+    })
+      .png()
+      .toBuffer();
+    const scene = await sharp({
+      create: { width: 600, height: 600, channels: 3, background: "#f4f4f4" },
+    })
+      .composite([{ input: label, left: 100, top: 100 }])
+      .png()
+      .toBuffer();
+    const result = await isolateProduct(scene, cornerRemover);
+    const [r, g, b] = await pixel(result.webp!, OUTPUT_SIDE / 2, OUTPUT_SIDE / 2);
+    // Only lossy WebP rounding is allowed: a couple of levels, not the 2–4 % of a lift.
+    expect(Math.abs(r - 0x7a)).toBeLessThanOrEqual(3);
+    expect(Math.abs(g - 0x5c)).toBeLessThanOrEqual(3);
+    expect(Math.abs(b - 0x3e)).toBeLessThanOrEqual(3);
+  });
+
   it("marks a photo with no product apart from the background as weak", async () => {
     const blank = await sharp({
       create: { width: 400, height: 400, channels: 3, background: "#ffffff" },

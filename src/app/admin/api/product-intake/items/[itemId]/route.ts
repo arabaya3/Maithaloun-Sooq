@@ -18,8 +18,10 @@ const patchSchema = z
     values: z
       .object({
         nameAr: text(160),
+        nameEn: text(120),
         brand: text(80),
         size: text(80),
+        color: text(40),
         scent: text(60),
         categoryId: text(40),
         description: text(600),
@@ -75,7 +77,7 @@ export async function PATCH(
       sellPriceAgorot = money(body.sellPriceIls);
     } catch {
       return json(
-        { ok: false, message: "اكتبي المبلغ بالشيكل، مثل 12 أو 12.50." },
+        { ok: false, message: "اكتب المبلغ بالشيكل، مثل 12 أو 12.50." },
         400,
       );
     }

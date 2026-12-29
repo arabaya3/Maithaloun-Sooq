@@ -25,7 +25,10 @@ import {
   exclusionLabels,
   marketScopeLabels,
 } from "@/features/admin/product-intake/domain/market";
-import { profitPerUnit } from "@/features/admin/product-intake/domain/pricing";
+import {
+  profitPerUnit,
+  suggestSellPrice,
+} from "@/features/admin/product-intake/domain/pricing";
 import {
   formatAgorotAsIlsInput,
   parseIlsToAgorot,
@@ -35,8 +38,10 @@ type Batch = { id: string; status: string; items: IntakeItemView[] };
 type Pending = { key: string; file: File; url: string; group: number };
 type Draft = {
   nameAr: string;
+  nameEn: string;
   brand: string;
   size: string;
+  color: string;
   scent: string;
   categoryId: string;
   description: string;
@@ -61,8 +66,10 @@ function draftOf(item: IntakeItemView): Draft {
   const values = item.values;
   return {
     nameAr: values.nameAr ?? "",
+    nameEn: values.nameEn ?? "",
     brand: values.brand ?? "",
     size: values.size ?? "",
+    color: values.color ?? "",
     scent: values.scent ?? "",
     categoryId: values.categoryId ?? "",
     description: values.description ?? "",
@@ -78,6 +85,49 @@ function draftOf(item: IntakeItemView): Draft {
   };
 }
 
+function payloadOf(draft: Draft) {
+  return {
+    values: {
+      nameAr: draft.nameAr,
+      nameEn: draft.nameEn,
+      brand: draft.brand,
+      size: draft.size,
+      color: draft.color,
+      scent: draft.scent,
+      categoryId: draft.categoryId,
+      description: draft.description,
+      barcode: draft.barcode.replace(/\D/g, ""),
+      packCount: draft.packCount.replace(/\D/g, ""),
+      duplicatesAcknowledged: draft.duplicatesAcknowledged,
+    },
+    costIls: draft.costIls,
+    sellPriceIls: draft.sellPriceIls,
+    stockQuantity: draft.stockQuantity.trim(),
+  };
+}
+
+/** What the photo reading proposed, one tap away once the owner has changed the field. */
+function SuggestionChoice({
+  suggested,
+  current,
+  onPick,
+}: {
+  suggested: string | undefined;
+  current: string;
+  onPick: (value: string) => void;
+}) {
+  if (!suggested || suggested.trim() === current.trim()) return null;
+  return (
+    <button
+      type="button"
+      className="pi-suggestion"
+      onClick={() => onPick(suggested)}
+    >
+      من الصورة: {suggested}
+    </button>
+  );
+}
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API}${path}`, init);
   const payload = (await response.json().catch(() => ({}))) as {
@@ -85,7 +135,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
     message?: string;
   } & T;
   if (!response.ok || !payload.ok)
-    throw new Error(payload.message ?? "حدث خطأ. حاولي مرة أخرى.");
+    throw new Error(payload.message ?? "حدث خطأ. حاول مرة أخرى.");
   return payload;
 }
 
@@ -170,7 +220,7 @@ export function PhotoIntake() {
   function joinSelected() {
     const chosen = pending.filter((photo) => selected.has(photo.key));
     if (chosen.length < 2) {
-      setMessage("حدّدي صورتين أو أكثر لنفس المنتج.");
+      setMessage("حدّد صورتين أو أكثر لنفس المنتج.");
       return;
     }
     if (chosen.length > MAX_PHOTOS) {
@@ -291,11 +341,11 @@ export function PhotoIntake() {
       <section className="sp-card" aria-labelledby="pi-capture">
         <h2 className="sp-card-title" id="pi-capture">
           <Camera size={20} aria-hidden="true" />
-          ١. صوّري المنتجات
+          ١. صوّر المنتجات
         </h2>
         <p className="sp-muted">
-          صوّري كل منتج على حدة، أو ارفعي عدة صور. صور المنتج الواحد (الأمام
-          والخلف) اجمعيها في منتج واحد.
+          صوّر كل منتج على حدة، أو ارفع عدة صور. صور المنتج الواحد (الأمام
+          والخلف) اجمعها في منتج واحد.
         </p>
         <input
           ref={cameraRef}
@@ -401,7 +451,7 @@ export function PhotoIntake() {
                 onClick={joinSelected}
                 disabled={busy}
               >
-                اجمعي المحدد في منتج واحد
+                اجمع المحدد في منتج واحد
               </button>
               <button
                 type="button"
@@ -409,7 +459,7 @@ export function PhotoIntake() {
                 onClick={splitAll}
                 disabled={busy}
               >
-                افصلي كل صورة كمنتج
+                افصل كل صورة كمنتج
               </button>
               <button
                 type="button"
@@ -424,7 +474,7 @@ export function PhotoIntake() {
                     aria-hidden="true"
                   />
                 ) : null}
-                {busy ? "جارٍ التحليل…" : `حلّلي ${groups.length} منتج`}
+                {busy ? "جارٍ التحليل…" : `حلّل ${groups.length} منتج`}
               </button>
             </div>
           </>
@@ -490,6 +540,10 @@ function ItemEditor({
 }) {
   const [draft, setDraft] = useState<Draft>(() => draftOf(item));
   const [dirty, setDirty] = useState(false);
+  const latest = useRef(draft);
+  useEffect(() => {
+    latest.current = draft;
+  }, [draft]);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<{ tone: string; text: string } | null>(
     null,
@@ -528,27 +582,31 @@ function ItemEditor({
     run("save", async () => {
       const { item: next } = await call<{ item: IntakeItemView }>(
         `/items/${item.id}`,
-        jsonInit("PATCH", {
-          values: {
-            nameAr: draft.nameAr,
-            brand: draft.brand,
-            size: draft.size,
-            scent: draft.scent,
-            categoryId: draft.categoryId,
-            description: draft.description,
-            barcode: draft.barcode.replace(/\D/g, ""),
-            packCount: draft.packCount.replace(/\D/g, ""),
-            duplicatesAcknowledged: draft.duplicatesAcknowledged,
-          },
-          costIls: draft.costIls,
-          sellPriceIls: draft.sellPriceIls,
-          stockQuantity: draft.stockQuantity.trim(),
-          ...extra,
-        }),
+        jsonInit("PATCH", { ...payloadOf(draft), ...extra }),
       );
       setMessage({ tone: "ok", text: "حُفظت المسودة." });
       return next;
     });
+
+  /** Typing is kept: leaving a field saves the draft quietly, so nothing is lost before review. */
+  async function autosave() {
+    if (!dirty || busy || published) return;
+    const sent = draft;
+    try {
+      const { item: next } = await call<{ item: IntakeItemView }>(
+        `/items/${item.id}`,
+        jsonInit("PATCH", payloadOf(sent)),
+      );
+      onChange(next);
+      // Only when nothing was typed meanwhile; otherwise the newer typing wins.
+      if (latest.current === sent) {
+        setDraft(draftOf(next));
+        setDirty(false);
+      }
+    } catch {
+      // The explicit save button reports the problem; a quiet save stays quiet.
+    }
+  }
 
   const review = (name: keyof IntakeItemView["suggestions"]) =>
     Boolean(item.suggestions[name]?.needsReview);
@@ -556,6 +614,10 @@ function ItemEditor({
   const sellAgorot = parseIlsToAgorot(draft.sellPriceIls.trim());
   const profit = profitPerUnit(sellAgorot, costAgorot);
   const market = item.market;
+  // Worked out again from the cost typed now, so a cost entered after the search still counts.
+  const suggestion = market
+    ? suggestSellPrice({ market: market.summary, costAgorot })
+    : null;
 
   return (
     <section
@@ -583,7 +645,7 @@ function ItemEditor({
           className="pi-group"
           disabled={published}
         >
-          <legend>الصورة {index + 1}: اختاري ما يظهر في المتجر</legend>
+          <legend>الصورة {index + 1}: اختر ما يظهر في المتجر</legend>
           <div className="pi-compare">
             <label className="pi-choice">
               <div className="pi-choice-frame">
@@ -648,11 +710,11 @@ function ItemEditor({
           ) : null}
           {photo.quality?.weak ? (
             <p className="sp-note" data-tone="warning" data-testid="pi-weak">
-              <AlertTriangle size={16} aria-hidden="true" /> فصل المنتج ضعيف:{" "}
+              <AlertTriangle size={16} aria-hidden="true" /> فصل المنتج ضعف:{" "}
               {photo.quality.issues
                 .map((issue) => isolationIssueLabels[issue as IsolationIssue])
                 .join("، ")}
-              . اختاري الأصلية أو أعيدي المحاولة.
+              . اختر الأصلية أو أعد المحاولة.
             </p>
           ) : null}
           {!published && (photo.quality?.weak || !photo.processedSrc) ? (
@@ -682,13 +744,15 @@ function ItemEditor({
         </fieldset>
       ))}
 
-      <fieldset className="pi-fields" disabled={published}>
+      <fieldset className="pi-fields" disabled={published} onBlur={autosave}>
         <legend className="sr-only">بيانات المنتج</legend>
         {(
           [
             ["nameAr", "اسم المنتج", "pi-wide"],
+            ["nameEn", "الاسم بالإنجليزية (كما على العبوة)", "pi-wide"],
             ["brand", "العلامة التجارية", ""],
             ["size", "الحجم (مثل 1 لتر)", ""],
+            ["color", "اللون", ""],
             ["scent", "النوع أو الرائحة", ""],
             ["packCount", "عدد القطع في العبوة", ""],
             ["barcode", "الباركود", ""],
@@ -701,12 +765,14 @@ function ItemEditor({
           >
             <span>
               {label}
-              {review(name) ? <span className="pi-badge">راجعي</span> : null}
+              {review(name) ? <span className="pi-badge">راجع</span> : null}
             </span>
             <input
               value={draft[name]}
               dir={
-                name === "barcode" || name === "packCount" ? "ltr" : undefined
+                name === "barcode" || name === "packCount" || name === "nameEn"
+                  ? "ltr"
+                  : undefined
               }
               inputMode={
                 name === "barcode" || name === "packCount"
@@ -715,20 +781,25 @@ function ItemEditor({
               }
               onChange={(event) => set(name, event.target.value)}
             />
+            <SuggestionChoice
+              suggested={item.suggestions[name]?.value}
+              current={draft[name]}
+              onPick={(value) => set(name, value)}
+            />
           </label>
         ))}
         <label className="pi-field" data-review={review("categoryId")}>
           <span>
             القسم
             {review("categoryId") ? (
-              <span className="pi-badge">راجعي</span>
+              <span className="pi-badge">راجع</span>
             ) : null}
           </span>
           <select
             value={draft.categoryId}
             onChange={(event) => set("categoryId", event.target.value)}
           >
-            <option value="">اختاري القسم</option>
+            <option value="">اختر القسم</option>
             <CategoryOptions />
           </select>
         </label>
@@ -736,7 +807,7 @@ function ItemEditor({
           <span>
             وصف قصير
             {review("description") ? (
-              <span className="pi-badge">راجعي</span>
+              <span className="pi-badge">راجع</span>
             ) : null}
           </span>
           <textarea
@@ -791,7 +862,8 @@ function ItemEditor({
           <MarketPanel market={market} />
         ) : (
           <p className="sp-muted">
-            ابحثي عن أسعار المنتج نفسه في جنين والضفة أولاً.
+            نبحث في الإنترنت عن سعر المنتج نفسه في متاجر جنين والضفة، ثم باقي
+            فلسطين.
           </p>
         )}
         {!published ? (
@@ -817,17 +889,13 @@ function ItemEditor({
             {busy === "market"
               ? "جارٍ البحث…"
               : market
-                ? "ابحثي مرة أخرى"
-                : "ابحثي عن سعر السوق"}
+                ? "ابحث مرة أخرى"
+                : "ابحث عن سعر السوق"}
           </button>
         ) : null}
-        <p className="sp-muted">
-          البحث بالصورة غير متاح: لا يوجد مزوّد بحث بصري مربوط بالمتجر، لذلك
-          يُبحث بالباركود أو بالاسم والحجم فقط.
-        </p>
       </div>
 
-      <fieldset className="pi-fields" disabled={published}>
+      <fieldset className="pi-fields" disabled={published} onBlur={autosave}>
         <legend className="sr-only">التكلفة والسعر والكمية</legend>
         <label className="pi-field">
           <span>تكلفة القطعة (₪)</span>
@@ -856,7 +924,7 @@ function ItemEditor({
             onChange={(event) => set("stockQuantity", event.target.value)}
           />
           <small className="sp-muted">
-            اكتبيها بنفسك؛ لا تُقدَّر من الصورة.
+            اكتبها بنفسك؛ لا تُقدَّر من الصورة.
           </small>
         </label>
         <p className="pi-field" aria-live="polite">
@@ -865,28 +933,34 @@ function ItemEditor({
             {profit === null ? "—" : ils(profit)}
           </span>
         </p>
-        {market?.suggestion.suggestedAgorot ? (
-          <p className="pi-wide sp-muted">
-            السعر المقترح: {ils(market.suggestion.suggestedAgorot)} (
-            {market.suggestion.basis === "market"
-              ? "من وسط أسعار السوق"
-              : market.suggestion.basis === "market_below_cost"
-                ? "السوق أقل من تكلفتك، فاقترحنا هامشاً بسيطاً فوق التكلفة"
-                : "من تكلفتك، لأن أسعار السوق غير كافية"}
-            ){" "}
+        {suggestion?.suggestedAgorot ? (
+          <div className="pi-wide pi-suggested" data-testid="pi-suggested">
+            <p>
+              <strong>
+                السعر المقترح: {ils(suggestion.suggestedAgorot)}
+              </strong>{" "}
+              <span className="sp-muted">(تقدير)</span>
+            </p>
+            <p className="sp-muted">
+              {suggestion.basis === "market"
+                ? "قريب من وسط الأسعار التي وجدناها. القرار لك."
+                : suggestion.basis === "market_below_cost"
+                  ? "السوق أرخص من تكلفتك، فاقترحنا هامشاً بسيطاً فوق التكلفة."
+                  : "لم نجد أسعاراً كافية، فحسبناه من تكلفتك بهامش 25٪."}
+            </p>
             <button
               type="button"
               className="admin-btn admin-btn-secondary"
               onClick={() =>
                 set(
                   "sellPriceIls",
-                  formatAgorotAsIlsInput(market.suggestion.suggestedAgorot!),
+                  formatAgorotAsIlsInput(suggestion.suggestedAgorot!),
                 )
               }
             >
-              استخدمي المقترح
+              استخدم المقترح
             </button>
-          </p>
+          </div>
         ) : null}
       </fieldset>
 
@@ -954,9 +1028,15 @@ function MarketPanel({
         </p>
       ) : (
         <p className="sp-note pi-wide" data-tone="warning" role="status">
-          أسعار السوق غير كافية
+          أسعار السوق غير كافية:{" "}
+          {comparable.length
+            ? "وجدنا سعراً واحداً مطابقاً فقط، وهذا لا يكفي للمقارنة."
+            : "لم نجد سعراً منشوراً لهذا المنتج بنفس الحجم. حدّد السعر بنفسك."}
         </p>
       )}
+      <p className="pi-wide sp-muted">
+        أسعار من صفحات على الإنترنت، للاسترشاد فقط. افتح الرابط للتأكد.
+      </p>
       {comparable.length ? (
         <ul className="pi-evidence pi-wide" aria-label="أسعار مطابقة">
           {comparable.map((entry) => (
@@ -1135,7 +1215,7 @@ function BatchReview({
           })}
         </ul>
         <p className="sp-muted">
-          كل التعديلات محفوظة كمسودة على الخادم. يمكنكِ الرجوع لاحقاً وإكمالها.
+          كل التعديلات محفوظة كمسودة على الخادم. يمكنك الرجوع لاحقاً وإكمالها.
         </p>
         {message ? (
           <p

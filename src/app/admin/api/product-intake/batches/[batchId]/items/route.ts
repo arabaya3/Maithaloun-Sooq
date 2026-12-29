@@ -24,7 +24,7 @@ export async function POST(
     const batchId = uuidParam.parse((await params).batchId);
     if (!(await underAiLimit(actor)))
       return json(
-        { ok: false, message: "تم استخدام التحليل كثيراً. حاولي بعد قليل." },
+        { ok: false, message: "تم استخدام التحليل كثيراً. حاول بعد قليل." },
         429,
       );
     const form = await request.formData();

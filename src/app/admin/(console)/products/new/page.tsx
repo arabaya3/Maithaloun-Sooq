@@ -35,7 +35,7 @@ export default async function AdminNewProductPage() {
         </Link>
         <h1>منتج جديد</h1>
         <p className="sp-muted">
-          اكتبي الاسم، ثم أضيفي الأنواع (روائح أو أحجام) مع صورة وسعر لكل نوع،
+          اكتب الاسم، ثم أضيفي الأنواع (روائح أو أحجام) مع صورة وسعر لكل نوع،
           واضغطي حفظ.
         </p>
       </header>
@@ -57,12 +57,7 @@ export default async function AdminNewProductPage() {
       />
       <p className="sp-muted sp-alt">
         <Link href="/admin/products/new/batch" prefetch={false}>
-          أضف منتجات بالصور (عدة منتجات دفعة واحدة)
-        </Link>
-      </p>
-      <p className="sp-muted sp-alt">
-        <Link href="/admin/products/new/photo" prefetch={false}>
-          أو صوّري العبوة ودعي النظام يقرأ الاسم والحجم والقسم
+          أو صوّر المنتج ودع النظام يملأ بياناته
         </Link>
       </p>
     </main>

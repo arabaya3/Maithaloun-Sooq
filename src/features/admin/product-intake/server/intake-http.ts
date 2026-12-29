@@ -37,7 +37,7 @@ export async function intakeActor(
   mutation: boolean,
 ): Promise<AdminActor | NextResponse> {
   const actor = await authorizeAdminApi(request, mutation);
-  if (!actor) return json({ ok: false, message: "سجّلي الدخول من جديد." }, 401);
+  if (!actor) return json({ ok: false, message: "سجّل الدخول من جديد." }, 401);
   if (!can(actor, "settings.manage") || !can(actor, "stock.adjust"))
     return json({ ok: false, message: "إضافة المنتجات للمالك فقط." }, 403);
   return actor;
@@ -64,7 +64,7 @@ export function intakeFailure(error: unknown) {
     return json(
       {
         ok: false,
-        message: "اختاري صورة JPG أو PNG أو WebP بحجم أقل من 12MB.",
+        message: "اختر صورة JPG أو PNG أو WebP بحجم أقل من 12MB.",
       },
       400,
     );
@@ -75,26 +75,26 @@ export function intakeFailure(error: unknown) {
         message:
           error.code === "not_configured"
             ? "البحث عن أسعار السوق غير مهيأ (يحتاج مفتاح Claude على الخادم)."
-            : "تعذّر البحث عن أسعار السوق الآن. حاولي لاحقاً.",
+            : "تعذّر البحث عن أسعار السوق الآن. حاول لاحقاً.",
       },
       error.code === "not_configured" ? 503 : 502,
     );
   if (error instanceof IntakeError) {
     const messages: Record<IntakeError["code"], [string, number]> = {
-      not_found: ["العنصر غير موجود. حدّثي الصفحة.", 404],
+      not_found: ["العنصر غير موجود. حدّث الصفحة.", 404],
       batch_full: [
-        "وصلتِ للحد الأقصى من المنتجات في هذه الجلسة. انشري ثم ابدئي جلسة جديدة.",
+        "وصلت للحد الأقصى من المنتجات في هذه الجلسة. انشر ثم ابدأ جلسة جديدة.",
         409,
       ],
       too_many_photos: ["أربع صور كحد أقصى للمنتج الواحد.", 400],
-      no_photo: ["اختاري صورة واحدة على الأقل.", 400],
-      published: ["هذا المنتج نُشر، عدّليه من صفحة المنتجات.", 409],
-      invalid_input: ["تحقّقي من الحقول.", 400],
+      no_photo: ["اختر صورة واحدة على الأقل.", 400],
+      published: ["هذا المنتج نُشر، عدّله من صفحة المنتجات.", 409],
+      invalid_input: ["تحقّق من الحقول.", 400],
     };
     const [message, status] = messages[error.code];
     return json({ ok: false, message }, status);
   }
   if (error instanceof z.ZodError)
-    return json({ ok: false, message: "تحقّقي من الحقول." }, 400);
-  return json({ ok: false, message: "حدث خطأ. حاولي مرة أخرى." }, 500);
+    return json({ ok: false, message: "تحقّق من الحقول." }, 400);
+  return json({ ok: false, message: "حدث خطأ. حاول مرة أخرى." }, 500);
 }

@@ -259,16 +259,10 @@ const addTasks: AddTask[] = [
   },
   {
     href: "/admin/products/new/batch",
-    label: "أضف منتجات بالصور",
-    hint: "عدة منتجات: صورة نظيفة، بيانات، سعر السوق",
+    label: "أضف منتج بالصورة",
+    hint: "صورة بخلفية بيضاء، بيانات المنتج، سعر السوق",
     Icon: Images,
     ownerOnly: true,
-  },
-  {
-    href: "/admin/products/new/photo",
-    label: "تصوير منتج",
-    hint: "قراءة الاسم والحجم من الصورة",
-    Icon: Camera,
   },
   {
     href: "/admin/voice",

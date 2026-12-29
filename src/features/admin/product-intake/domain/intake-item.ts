@@ -5,8 +5,10 @@ import type { IsolationQuality } from "./isolation";
 
 export const intakeFieldNames = [
   "nameAr",
+  "nameEn",
   "brand",
   "size",
+  "color",
   "scent",
   "categoryId",
   "description",
@@ -71,16 +73,16 @@ export function chosenPhoto(item: Pick<IntakeItem, "photos">) {
 export function publishProblems(item: IntakeItem): string[] {
   const problems: string[] = [];
   const name = item.values.nameAr?.trim() ?? "";
-  if (name.length < 2) problems.push("اكتبي اسم المنتج.");
-  if (!item.values.categoryId) problems.push("اختاري القسم.");
+  if (name.length < 2) problems.push("اكتب اسم المنتج.");
+  if (!item.values.categoryId) problems.push("اختر القسم.");
   if (!item.sellPriceAgorot || item.sellPriceAgorot <= 0)
-    problems.push("اكتبي سعر البيع.");
+    problems.push("اكتب سعر البيع.");
   if (!chosenPhoto(item)) problems.push("لا توجد صورة للمنتج.");
   if (item.stockQuantity && item.stockQuantity > 0 && !item.costAgorot)
-    problems.push("اكتبي تكلفة القطعة لتسجيل الكمية.");
+    problems.push("اكتب تكلفة القطعة لتسجيل الكمية.");
   if (item.duplicates.length && !item.values.duplicatesAcknowledged)
     problems.push(
-      "يوجد منتج مشابه في الكتالوج. راجعيه أو أكّدي أنه منتج جديد.",
+      "يوجد منتج مشابه في الكتالوج. راجعه أو أكّد أنه منتج جديد.",
     );
   return problems;
 }

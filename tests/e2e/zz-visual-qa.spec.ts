@@ -45,7 +45,7 @@ const staticPages = [
   { slug: "products", path: "/admin/products" },
   { slug: "product-new", path: "/admin/products/new" },
 
-  { slug: "product-photo", path: "/admin/products/new/photo" },
+  { slug: "product-photo", path: "/admin/products/new/batch" },
   { slug: "categories", path: "/admin/categories" },
   { slug: "offers", path: "/admin/offers" },
   { slug: "offer-new", path: "/admin/offers/new" },

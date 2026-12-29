@@ -27,7 +27,7 @@ export async function POST(
       .parse(await request.json());
     if (!(await underAiLimit(actor)))
       return json(
-        { ok: false, message: "تم استخدام التحليل كثيراً. حاولي بعد قليل." },
+        { ok: false, message: "تم استخدام التحليل كثيراً. حاول بعد قليل." },
         429,
       );
     const item = await productIntakeService.retryPhoto(actor, itemId, index);

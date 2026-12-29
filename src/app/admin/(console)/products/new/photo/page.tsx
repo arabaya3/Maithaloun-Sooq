@@ -1,20 +1,6 @@
-import type { Metadata } from "next";
-import { connection } from "next/server";
+import { redirect } from "next/navigation";
 
-import { requireAdminSession } from "@/features/admin/auth/admin-session";
-import { ProductCaptureWizard } from "@/features/admin/ui/product-capture-wizard";
-
-export const metadata: Metadata = {
-  title: "تصوير منتج",
-};
-
-export default async function AdminProductPhotoPage() {
-  await connection();
-  await requireAdminSession();
-
-  return (
-    <main className="admin-page admin-page-capture">
-      <ProductCaptureWizard />
-    </main>
-  );
+/** The single-photo page now uses the same faithful cut-out flow as «أضف منتجات بالصور». */
+export default function AdminProductPhotoPage() {
+  redirect("/admin/products/new/batch");
 }

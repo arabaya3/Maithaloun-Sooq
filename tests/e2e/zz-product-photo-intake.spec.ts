@@ -106,10 +106,10 @@ test("photo intake: group photos, read, research, review and publish once", asyn
   const checkboxes = page.getByRole("checkbox", { name: "تحديد" });
   await checkboxes.nth(0).check();
   await checkboxes.nth(1).check();
-  await page.getByRole("button", { name: "اجمعي المحدد في منتج واحد" }).click();
+  await page.getByRole("button", { name: "اجمع المحدد في منتج واحد" }).click();
   await expect(page.locator(".pi-group")).toHaveCount(2);
   await expectNoHorizontalOverflow(page);
-  await page.getByRole("button", { name: "حلّلي 2 منتج" }).click();
+  await page.getByRole("button", { name: "حلّل 2 منتج" }).click();
 
   const items = page.getByTestId("pi-item");
   await expect(items).toHaveCount(2, { timeout: 90_000 });
@@ -124,7 +124,7 @@ test("photo intake: group photos, read, research, review and publish once", asyn
     "1 لتر",
   );
   await expect(
-    first.locator(".pi-field", { hasText: "الحجم" }).getByText("راجعي"),
+    first.locator(".pi-field", { hasText: "الحجم" }).getByText("راجع"),
   ).toBeVisible();
   // Two photos in the first product, each with its original and clean result side by side.
   await expect(first.locator("fieldset.pi-group")).toHaveCount(2);
@@ -141,7 +141,7 @@ test("photo intake: group photos, read, research, review and publish once", asyn
   ).toBeChecked();
 
   // Market price: searched in Jenin and the West Bank, enough evidence, offer flagged.
-  await first.getByRole("button", { name: "ابحثي عن سعر السوق" }).click();
+  await first.getByRole("button", { name: "ابحث عن سعر السوق" }).click();
   const market = first.getByTestId("pi-market");
   await expect(market).toContainText("جنين والضفة الغربية");
   await expect(market).toContainText("الوسط: 12.70 ₪");
@@ -151,7 +151,7 @@ test("photo intake: group photos, read, research, review and publish once", asyn
 
   await first.getByRole("textbox", { name: /تكلفة القطعة/ }).fill("8");
   await expect(first.getByTestId("pi-profit")).toHaveText("—");
-  await first.getByRole("button", { name: "استخدمي المقترح" }).click();
+  await first.getByRole("button", { name: "استخدم المقترح" }).click();
   await expect(first.getByRole("textbox", { name: /سعر البيع/ })).toHaveValue(
     "12.50",
   );
@@ -171,7 +171,7 @@ test("photo intake: group photos, read, research, review and publish once", asyn
   await second
     .getByRole("combobox", { name: /القسم/ })
     .selectOption({ index: 1 });
-  await second.getByRole("button", { name: "ابحثي عن سعر السوق" }).click();
+  await second.getByRole("button", { name: "ابحث عن سعر السوق" }).click();
   await expect(second.getByTestId("pi-market")).toContainText(
     "أسعار السوق غير كافية",
   );

@@ -1,7 +1,5 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
-
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -203,44 +201,6 @@ export async function updateProductAction(
   revalidatePath("/admin/products");
   revalidatePath(`/admin/products/${domainId}`);
   redirect(savedProductPath(domainId, "product"));
-}
-
-export async function createCapturedProductAction(
-  _previous: { ok: false; message: string } | null,
-  formData: FormData,
-): Promise<{ ok: false; message: string } | null> {
-  const actor = await requireTrustedAdminMutation();
-  const priceAgorot = parseIlsToAgorot(String(formData.get("priceIls") ?? ""));
-  if (priceAgorot === null || priceAgorot <= 0) {
-    return { ok: false, message: "أدخلي سعراً صالحاً بالشيكل." };
-  }
-
-  const suffix = randomUUID().slice(0, 8);
-  const domainId = `captured-${suffix}`;
-  try {
-    await adminCatalogService.createCaptured(actor, {
-      domainId,
-      slug: domainId,
-      nameAr: String(formData.get("nameAr") ?? ""),
-      latinName: optional(formData.get("latinName")),
-      priceAgorot,
-      categoryId: String(formData.get("categoryId") ?? "") as never,
-      description: optional(formData.get("description")),
-      unit: optional(formData.get("unit")),
-      brand: optional(formData.get("brand")),
-      size: optional(formData.get("size")),
-      barcode: optional(formData.get("barcode")),
-      imageSrc: String(formData.get("imageSrc") ?? ""),
-      imageWidth: Number(formData.get("imageWidth")),
-      imageHeight: Number(formData.get("imageHeight")),
-    });
-  } catch (error) {
-    return { ok: false, message: mapProductAdminError(error) };
-  }
-
-  revalidateStorefront();
-  revalidatePath("/admin/products");
-  redirect(savedProductPath(domainId, "created"));
 }
 
 export async function updateServiceAreaAction(
