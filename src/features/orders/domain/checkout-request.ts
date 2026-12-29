@@ -22,7 +22,7 @@ import {
   normalizeWhatsAppPhone,
   type WhatsAppCountryCode,
 } from "./phone";
-import { checkoutChannels } from "./whatsapp-order";
+import { checkoutChannels, type CheckoutChannel } from "./whatsapp-order";
 
 const optionalTrimmedString = (maximumLength: number, tooLong: string) =>
   z.preprocess(
@@ -179,6 +179,10 @@ export const checkoutRequestSchema = z
     };
   });
 
-export type CheckoutRequest = z.output<typeof checkoutRequestSchema>;
+/** A parsed checkout; chat orders created by the assistant may carry any order channel. */
+export type CheckoutRequest = Omit<
+  z.output<typeof checkoutRequestSchema>,
+  "checkoutChannel"
+> & { checkoutChannel: CheckoutChannel };
 
 export type CheckoutItem = z.output<typeof checkoutItemSchema>;

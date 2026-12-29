@@ -24,7 +24,9 @@ import {
 import type { ServiceArea } from "@/features/delivery/service-area";
 import { orderApiResponseSchema } from "@/features/orders/domain/order-confirmation";
 import { WHATSAPP_COUNTRY_CODES } from "@/features/orders/domain/phone";
-import type { CheckoutChannel } from "@/features/orders/domain/whatsapp-order";
+import type { checkoutChannels } from "@/features/orders/domain/whatsapp-order";
+
+type CheckoutChannel = (typeof checkoutChannels)[number];
 import { LOCALE_HEADER, localizePath } from "@/i18n/config";
 import { useI18n } from "@/i18n/i18n-provider";
 import { Link } from "@/i18n/link";

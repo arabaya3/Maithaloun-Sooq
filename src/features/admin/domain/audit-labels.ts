@@ -1,6 +1,8 @@
 const actionLabels: Readonly<Record<string, string>> = {
   login: "دخول",
   social_connect: "ربط صفحة فيسبوك",
+  integration_connect: "ربط قناة",
+  integration_disconnect: "فصل قناة",
   social_disconnect: "فصل صفحة فيسبوك",
   social_settings: "تعديل إعدادات النشر",
   logout: "خروج",
@@ -40,6 +42,7 @@ const actionLabels: Readonly<Record<string, string>> = {
 };
 
 export const auditEntityLabels: Readonly<Record<string, string>> = {
+  integration: "قناة ربط",
   admin_user: "حساب",
   product: "منتج",
   product_variant: "صنف",

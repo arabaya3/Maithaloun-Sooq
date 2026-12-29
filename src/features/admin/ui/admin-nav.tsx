@@ -18,6 +18,7 @@ import {
   MoreHorizontal,
   Package,
   PenLine,
+  Plug,
   Plus,
   ReceiptText,
   Search,
@@ -109,8 +110,15 @@ const groups: NavGroup[] = [
         Icon: Users,
       },
       {
+        href: "/admin/messages",
+        label: "الرسائل",
+        match: "prefix",
+        Icon: MessageCircle,
+        ownerOnly: true,
+      },
+      {
         href: "/admin/whatsapp",
-        label: "مساعد واتساب",
+        label: "تجربة مساعد واتساب",
         match: "prefix",
         Icon: MessageCircle,
         ownerOnly: true,
@@ -217,6 +225,13 @@ const groups: NavGroup[] = [
         match: "prefix",
         Icon: Megaphone,
         feature: "social",
+      },
+      {
+        href: "/admin/integrations",
+        label: "الربط",
+        match: "prefix",
+        Icon: Plug,
+        ownerOnly: true,
       },
       {
         href: "/admin/notifications",
