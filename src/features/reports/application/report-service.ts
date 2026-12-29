@@ -14,6 +14,11 @@ import {
   type ReportResult,
   type SaleFact,
 } from "@/features/reports/domain/report-calculation";
+import {
+  summarizeStockCount,
+  type StockCountMovement,
+  type StockCountSummary,
+} from "@/features/reports/domain/stock-count";
 import type { CustomerService } from "@/features/sales/application/customer-service";
 import { OVERDUE_AFTER_DAYS } from "@/features/sales/domain/customer-balance";
 import { proportionAgorot } from "@/shared/lib/money-math";
@@ -29,6 +34,7 @@ export const SLOW_MOVING_DAYS = 30;
 export interface BusinessReport extends ReportResult {
   generatedAt: string;
   deliveryFeesAgorot: number;
+  stockCount: StockCountSummary;
   lowStock: Array<{
     variantId: string;
     name: string;
@@ -112,9 +118,16 @@ export class ReportService {
     const fromIso = from.toISOString();
     const toIso = to.toISOString();
 
-    const [orderRows, invoiceRows, totalsRow, stock, debtors, costRows] =
-      await Promise.all([
-        this.database.execute<Row>(sql`
+    const [
+      orderRows,
+      invoiceRows,
+      totalsRow,
+      stock,
+      debtors,
+      costRows,
+      countRows,
+    ] = await Promise.all([
+      this.database.execute<Row>(sql`
           select o.id as document_id, h.created_at as sold_at,
             coalesce(oi.variant_domain_id, oi.product_domain_id) as product_key,
             oi.product_name_snapshot as name, oi.quantity,
@@ -132,7 +145,7 @@ export class ReportService {
             and not o.is_test
             and h.created_at >= ${fromIso}::timestamptz and h.created_at < ${toIso}::timestamptz
         `),
-        this.database.execute<Row>(sql`
+      this.database.execute<Row>(sql`
           select i.id as document_id, i.created_at as sold_at, i.cancelled_at,
             i.discount_agorot as discount, l.line_no,
             v.domain_id as product_key, l.product_name_snapshot as name,
@@ -147,7 +160,7 @@ export class ReportService {
              or (i.cancelled_at >= ${fromIso}::timestamptz and i.cancelled_at < ${toIso}::timestamptz)
           order by i.id, l.line_no
         `),
-        this.database.execute<Row>(sql`
+      this.database.execute<Row>(sql`
           select
             (select coalesce(sum(amount_agorot), 0) from customer_payments
               where created_at >= ${fromIso}::timestamptz and created_at < ${toIso}::timestamptz) as manual_cash,
@@ -172,9 +185,9 @@ export class ReportService {
               where reason in ('damaged', 'expired', 'correction')
                 and created_at >= ${fromIso}::timestamptz and created_at < ${toIso}::timestamptz) as shrinkage
         `),
-        this.inventory.listStock(actor, { filter: "tracked" }),
-        this.listDebtors(actor),
-        this.database.execute<Row>(sql`
+      this.inventory.listStock(actor, { filter: "tracked" }),
+      this.listDebtors(actor),
+      this.database.execute<Row>(sql`
           select p.name_ar as name, r.previous_cost_agorot, r.new_cost_agorot
           from price_reviews r
           join product_variants v on v.id = r.variant_id
@@ -185,7 +198,13 @@ export class ReportService {
           order by r.created_at desc
           limit 10
         `),
-      ]);
+      this.database.execute<Row>(sql`
+          select reason, qty_delta_milli, value_delta_agorot
+          from stock_movements
+          where reason in ('damaged', 'expired', 'correction')
+            and created_at >= ${fromIso}::timestamptz and created_at < ${toIso}::timestamptz
+        `),
+    ]);
 
     const sales: SaleFact[] = [];
     const returns: SaleFact[] = [];
@@ -269,6 +288,20 @@ export class ReportService {
       ...report,
       generatedAt: new Date().toISOString(),
       deliveryFeesAgorot: int(totals.delivery_fees),
+      stockCount: summarizeStockCount(
+        stock.map((item) => ({
+          onHandMilli: item.onHandMilli,
+          stockValueAgorot:
+            item.avgCostAgorot === null ? null : item.stockValueAgorot,
+          salePriceAgorot: item.salePriceAgorot,
+          status: item.status,
+        })),
+        [...countRows].map((row): StockCountMovement => ({
+          reason: String(row.reason) as StockCountMovement["reason"],
+          qtyDeltaMilli: int(row.qty_delta_milli),
+          valueDeltaAgorot: int(row.value_delta_agorot),
+        })),
+      ),
       lowStock: stock
         .filter((item) => item.status === "low")
         .map((item) => ({

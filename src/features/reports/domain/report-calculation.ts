@@ -387,6 +387,7 @@ export const reportPresets = [
   "week",
   "last14",
   "month",
+  "year",
   "custom",
 ] as const;
 export type ReportPreset = (typeof reportPresets)[number];
@@ -396,6 +397,7 @@ export const reportPresetLabels: Record<ReportPreset, string> = {
   week: "هذا الأسبوع",
   last14: "آخر 14 يوماً",
   month: "هذا الشهر",
+  year: "هذه السنة",
   custom: "فترة محددة",
 };
 
@@ -410,6 +412,9 @@ export function resolvePeriod(
   if (preset === "today") return { from: today, to: today };
   if (preset === "last14") return { from: addDays(today, -13), to: today };
   if (preset === "month") return { from: `${today.slice(0, 8)}01`, to: today };
+  if (preset === "year") {
+    return { from: `${today.slice(0, 4)}-01-01`, to: today };
+  }
   if (preset === "week") {
     const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
     return { from: addDays(today, -((weekday + 1) % 7)), to: today };

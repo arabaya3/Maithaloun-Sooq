@@ -198,6 +198,28 @@ export function normalizeInvoiceExtraction(
     };
   });
 
+  const printedTotalAgorot = money(extraction.printedTotal);
+  const lineTotals = lines.map((line) => line.totalAgorot);
+  if (
+    printedTotalAgorot !== null &&
+    lineTotals.length &&
+    lineTotals.every((total) => total !== null)
+  ) {
+    const sum = (lineTotals as number[]).reduce(
+      (total, value) => total + value,
+      0,
+    );
+    const discount = money(extraction.discount) ?? 0;
+    const tax = money(extraction.tax) ?? 0;
+    // Tax may be printed as included or added on top, so either reading is accepted.
+    const accepted = [sum - discount, sum - discount + tax];
+    if (!accepted.includes(printedTotalAgorot)) {
+      warnings.push(
+        "مجموع أسطر الفاتورة لا يساوي الإجمالي المطبوع. راجعي الكميات والأسعار.",
+      );
+    }
+  }
+
   return {
     supplierName: text(extraction.supplierName) || null,
     reference: text(extraction.invoiceNumber).slice(0, 60) || null,
@@ -205,7 +227,7 @@ export function normalizeInvoiceExtraction(
       ? parseSpreadsheetDate(extraction.invoiceDate)
       : null,
     currency,
-    printedTotalAgorot: money(extraction.printedTotal),
+    printedTotalAgorot,
     discountAgorot: money(extraction.discount),
     taxAgorot: money(extraction.tax),
     paidAgorot: money(extraction.paidAmount),

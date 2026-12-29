@@ -208,6 +208,10 @@ describe("report periods", () => {
     expect(resolvePeriod("week", "2026-09-26").from).toBe("2026-09-26");
     expect(resolvePeriod("last14", "2026-09-30").from).toBe("2026-09-17");
     expect(resolvePeriod("month", "2026-09-30").from).toBe("2026-09-01");
+    expect(resolvePeriod("year", "2026-09-30")).toEqual({
+      from: "2026-01-01",
+      to: "2026-09-30",
+    });
   });
 
   it("sanitises custom ranges", () => {

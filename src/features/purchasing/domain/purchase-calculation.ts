@@ -126,3 +126,28 @@ export function printedTotalDifference(
   if (printedTotalAgorot === null) return null;
   return calculatedTotalAgorot - printedTotalAgorot;
 }
+
+// Differences of one agora come from rounding a printed unit price and are not flagged.
+export const LINE_TOTAL_TOLERANCE_AGOROT = 1;
+
+// Compares quantity × unit cost with the line total printed on the invoice.
+export function lineTotalDifference(
+  quantityMilli: number | null,
+  unitCostAgorot: number | null,
+  lineDiscountAgorot: number,
+  printedLineTotalAgorot: number | null | undefined,
+): number | null {
+  if (
+    quantityMilli === null ||
+    unitCostAgorot === null ||
+    printedLineTotalAgorot === null ||
+    printedLineTotalAgorot === undefined
+  ) {
+    return null;
+  }
+  const difference =
+    lineTotalAgorot(quantityMilli, unitCostAgorot) -
+    lineDiscountAgorot -
+    printedLineTotalAgorot;
+  return Math.abs(difference) <= LINE_TOTAL_TOLERANCE_AGOROT ? 0 : difference;
+}

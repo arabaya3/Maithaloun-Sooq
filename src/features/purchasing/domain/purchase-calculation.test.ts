@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   PurchaseCalculationError,
   calculatePurchase,
+  lineTotalDifference,
   printedTotalDifference,
   resolvePaymentStatus,
 } from "./purchase-calculation";
@@ -84,5 +85,16 @@ describe("purchase calculation", () => {
   it("reports the difference from the printed total", () => {
     expect(printedTotalDifference(1_000, null)).toBeNull();
     expect(printedTotalDifference(1_000, 1_050)).toBe(-50);
+  });
+});
+
+describe("printed line total check", () => {
+  it("flags a line whose quantity × cost differs from the printed total", () => {
+    expect(lineTotalDifference(12_000, 850, 0, 10_200)).toBe(0);
+    expect(lineTotalDifference(12_000, 850, 0, 10_201)).toBe(0);
+    expect(lineTotalDifference(12_000, 850, 0, 1_020)).toBe(9_180);
+    expect(lineTotalDifference(12_000, 850, 200, 10_000)).toBe(0);
+    expect(lineTotalDifference(null, 850, 0, 10_200)).toBeNull();
+    expect(lineTotalDifference(12_000, 850, 0, null)).toBeNull();
   });
 });
