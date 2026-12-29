@@ -27,9 +27,16 @@ const allowed = {
 describe("evaluation guard", () => {
   it("runs only with the flag, a key and a local test database", () => {
     expect(() => assertEvaluationEnvironment(allowed)).not.toThrow();
+    expect(() =>
+      assertEvaluationEnvironment({
+        ...allowed,
+        OPENAI_API_KEY: undefined,
+        ANTHROPIC_API_KEY: "claude-key",
+      }),
+    ).not.toThrow();
     for (const [change, reason] of [
       [{ ASSISTANT_MODEL_EVAL: undefined }, /ASSISTANT_MODEL_EVAL/],
-      [{ OPENAI_API_KEY: " " }, /OPENAI_API_KEY/],
+      [{ OPENAI_API_KEY: " " }, /ANTHROPIC_API_KEY nor OPENAI_API_KEY/],
       [{ VERCEL: "1" }, /Vercel/],
       [{ VERCEL_ENV: "production" }, /Vercel/],
       [{ NODE_ENV: "production" }, /NODE_ENV/],

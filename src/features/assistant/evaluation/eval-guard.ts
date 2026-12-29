@@ -13,8 +13,12 @@ export function assertEvaluationEnvironment(environment: EvalEnvironment) {
   if (environment.ASSISTANT_MODEL_EVAL !== "1") {
     throw new EvalRefused("ASSISTANT_MODEL_EVAL=1 is not set");
   }
-  if (!environment.OPENAI_API_KEY?.trim()) {
-    throw new EvalRefused("OPENAI_API_KEY is not set");
+  // The assistant runs on Claude when ANTHROPIC_API_KEY is set, otherwise on OpenAI.
+  if (
+    !environment.ANTHROPIC_API_KEY?.trim() &&
+    !environment.OPENAI_API_KEY?.trim()
+  ) {
+    throw new EvalRefused("neither ANTHROPIC_API_KEY nor OPENAI_API_KEY is set");
   }
   if (environment.VERCEL || environment.VERCEL_ENV) {
     throw new EvalRefused("running on Vercel");

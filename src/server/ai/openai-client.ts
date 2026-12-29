@@ -246,6 +246,10 @@ export async function transcribeAudio(input: {
     if (error instanceof AiError) throw error;
     throw new AiError("AI_REQUEST_FAILED");
   }
+  // A rejected key means speech-to-text is unavailable: the owner is told to type rather than retry.
+  if (response.status === 401 || response.status === 403) {
+    throw new AiError("AI_NOT_CONFIGURED");
+  }
   if (!response.ok) throw new AiError("AI_REQUEST_FAILED");
   const parsed = z
     .object({ text: z.string() })
