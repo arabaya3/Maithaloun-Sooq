@@ -49,6 +49,7 @@ export function StoreFooter({
             </a>
           </div>
         ) : null}
+        <p className="store-footer-attribution">{m.store.managedBy}</p>
         <p className="store-footer-copyright" suppressHydrationWarning>
           © {new Date().getFullYear()} <bdi dir="ltr">MAYTHA MARKET</bdi>
         </p>

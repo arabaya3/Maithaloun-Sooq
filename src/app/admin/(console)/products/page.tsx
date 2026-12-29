@@ -20,6 +20,7 @@ import {
   getProductDisplayName,
   type Product,
 } from "@/features/catalog/domain/product";
+import { filterProducts } from "@/features/catalog/domain/product-search";
 import { assignableCategories } from "@/features/catalog/infrastructure/category-repository";
 import { formatIls } from "@/shared/lib/format-currency";
 import { normalizeArabicText } from "@/shared/lib/normalize-arabic";
@@ -49,9 +50,14 @@ function priceLabel(product: Product): string {
   return min === max ? formatIls(min) : `${formatIls(min)} – ${formatIls(max)}`;
 }
 
-// Name, Latin name, link id, variant labels, SKUs and barcodes, all Arabic-normalized.
-function matches(product: Product, query: string): boolean {
-  if (!query) return true;
+// Name, Latin name, link id, variant labels, SKUs and barcodes, all Arabic-normalized;
+// or the storefront's forgiving search (typos, synonyms, both scripts) via `smartHits`.
+function matches(
+  product: Product,
+  query: string,
+  smartHits: ReadonlySet<string>,
+): boolean {
+  if (!query || smartHits.has(product.id)) return true;
   const haystack = normalizeArabicText(
     [
       product.nameAr,
@@ -110,6 +116,15 @@ export default async function AdminProductsPage({
   const categoryName = (code: string) =>
     categories.find((entry) => entry.code === code)?.nameAr ?? code;
   const query = params.q?.trim() ?? "";
+  const smartHits = new Set(
+    query
+      ? filterProducts([...products, ...archived], {
+          query,
+          categoryId: "all",
+          categories,
+        }).map((product) => product.id)
+      : [],
+  );
   const category = categories.some((entry) => entry.code === params.category)
     ? params.category
     : undefined;
@@ -184,14 +199,14 @@ export default async function AdminProductsPage({
     return (
       inTab(row) &&
       (!category || product.categoryId === category) &&
-      matches(product, query)
+      matches(product, query, smartHits)
     );
   });
   const archivedVisible = archived
     .filter(
       (product) =>
         (!category || product.categoryId === category) &&
-        matches(product, query),
+        matches(product, query, smartHits),
     )
     .map((product) => ({
       id: product.id,
