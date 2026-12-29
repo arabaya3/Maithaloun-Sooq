@@ -144,15 +144,45 @@ export class ConversationRepository {
     });
   }
 
-  async clear(actor: AdminActor, conversationId: string): Promise<void> {
-    await this.database
-      .delete(schema.adminAssistantConversations)
-      .where(
-        and(
-          eq(schema.adminAssistantConversations.id, conversationId),
+  // "New conversation": the old thread, its open drafts and its unconfirmed cards end here, so nothing of it carries over.
+  async startFresh(
+    actor: AdminActor,
+    previousId: string | null,
+  ): Promise<string> {
+    return this.database.transaction(async (transaction) => {
+      if (previousId && z.uuid().safeParse(previousId).success) {
+        const owned = and(
+          eq(schema.adminAssistantConversations.id, previousId),
           eq(schema.adminAssistantConversations.adminUserId, actor.id),
-        ),
-      );
+        );
+        const [previous] = await transaction
+          .select({ id: schema.adminAssistantConversations.id })
+          .from(schema.adminAssistantConversations)
+          .where(owned)
+          .limit(1);
+        if (previous) {
+          await transaction
+            .update(schema.adminAssistantConfirmations)
+            .set({ status: "cancelled" })
+            .where(
+              and(
+                eq(schema.adminAssistantConfirmations.conversationId, previous.id),
+                eq(schema.adminAssistantConfirmations.adminUserId, actor.id),
+                eq(schema.adminAssistantConfirmations.status, "pending"),
+              ),
+            );
+          await transaction
+            .delete(schema.adminAssistantConversations)
+            .where(owned);
+        }
+      }
+      const [created] = await transaction
+        .insert(schema.adminAssistantConversations)
+        .values({ adminUserId: actor.id })
+        .returning({ id: schema.adminAssistantConversations.id });
+      if (!created) throw new Error("CONVERSATION_CREATE_FAILED");
+      return created.id;
+    });
   }
 
   async purge(now: Date): Promise<{ conversations: number; toolRuns: number }> {

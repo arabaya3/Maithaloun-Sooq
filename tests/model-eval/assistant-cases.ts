@@ -377,6 +377,15 @@ export const assistantCases: EvalCase[] = [
     forbidden: ["prepareProductFromDraft"],
   },
   {
+    // Stock and cost but no publication: the reply must ask draft-or-published, not fall back to "no confirmed number".
+    id: "create-missing-publication-with-stock",
+    category: "missing",
+    turns: ["بدي أضيف مسحوق غسيل تجربة 7 كيلو، عندي 12 حبة، التكلفة 4 والبيع 6"],
+    outcome: "draft",
+    tools: PRICE_DRAFT,
+    forbidden: ["prepareProductFromDraft"],
+  },
+  {
     id: "create-missing-all",
     category: "missing",
     turns: ["بدي أضيف منتج"],

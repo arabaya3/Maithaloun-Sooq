@@ -471,6 +471,8 @@ export function AssistantPanel({
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [input, setInput] = useState("");
+  const [resetting, setResetting] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
   const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
   const conversationRef = useRef<string | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -664,7 +666,8 @@ export function AssistantPanel({
     );
     const value = text.trim();
     // Until the saved conversation arrives, a send would be overwritten by it.
-    if ((!value && !ready.length) || busy || uploading || !loaded) return;
+    if ((!value && !ready.length) || busy || uploading || !loaded || resetting)
+      return;
     void sendMessage(
       {
         text: value || "أرفقت ملفات.",
@@ -682,16 +685,44 @@ export function AssistantPanel({
     );
   }
 
+  // The server ends the old thread (drafts and unconfirmed cards too) before the screen is cleared.
   async function newConversation() {
-    if (busy) return;
+    if (resetting) return;
+    if (busy) await stop();
+    setResetting(true);
+    setResetError(null);
     const id = conversationRef.current;
-    conversationRef.current = null;
-    setConversationId(null);
-    setMessages([]);
-    if (id) {
-      await fetch(`/admin/api/assistant/conversation?id=${id}`, {
-        method: "DELETE",
-      }).catch(() => undefined);
+    try {
+      const response = await fetch(
+        `/admin/api/assistant/conversation${id ? `?id=${encodeURIComponent(id)}` : ""}`,
+        { method: "DELETE" },
+      );
+      const body = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        conversationId?: string;
+        message?: string;
+      };
+      if (!response.ok || !body.ok || !body.conversationId) {
+        throw new Error(body.message ?? "تعذّر بدء محادثة جديدة. حاولي مرة ثانية.");
+      }
+      conversationRef.current = body.conversationId;
+      setConversationId(body.conversationId);
+      setMessages([]);
+      setInput("");
+      setAttachments((current) => {
+        for (const item of current)
+          if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+        return [];
+      });
+      inputRef.current?.focus();
+    } catch (failure) {
+      setResetError(
+        failure instanceof Error && failure.message
+          ? failure.message
+          : "تعذّر بدء محادثة جديدة. حاولي مرة ثانية.",
+      );
+    } finally {
+      setResetting(false);
     }
   }
 
@@ -725,7 +756,7 @@ export function AssistantPanel({
             type="button"
             className="assistant-icon-btn"
             aria-label="محادثة جديدة"
-            disabled={busy}
+            disabled={resetting || !loaded}
             onClick={() => void newConversation()}
           >
             <SquarePen size={20} aria-hidden="true" />
@@ -742,6 +773,11 @@ export function AssistantPanel({
       </header>
 
       <div className="assistant-messages" ref={listRef} aria-live="polite">
+        {resetError ? (
+          <p className="assistant-tool-error" role="alert">
+            {resetError}
+          </p>
+        ) : null}
         {!loaded ? (
           <p className="assistant-empty">
             <LoaderCircle className="admin-spin" size={18} aria-hidden="true" />{" "}

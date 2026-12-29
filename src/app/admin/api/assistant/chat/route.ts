@@ -33,7 +33,10 @@ import {
   type AssistantAgent,
   type AssistantUIMessage,
 } from "@/server/ai/assistant-agent";
-import { groundingTransform } from "@/features/assistant/application/grounding-transform";
+import {
+  conversationEvidence,
+  groundingTransform,
+} from "@/features/assistant/application/grounding-transform";
 import { conflictingAmountQuestion } from "@/features/assistant/domain/amount-guard";
 import {
   chatFailureMessages,
@@ -216,7 +219,7 @@ export async function POST(request: Request) {
     generateMessageId: () => `a-${randomUUID()}`,
     experimental_transform: [
       groundingTransform<AssistantAgent["tools"]>(
-        message.parts.map((part) => part.text).join("\n"),
+        [...conversationEvidence(history), typed],
         (violation) =>
           logEvent("warn", "assistant.grounding.blocked", {
             requestId,
